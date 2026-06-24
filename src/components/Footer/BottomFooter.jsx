@@ -1,12 +1,13 @@
 import React from 'react'
 
 const BottomFooter = () => {
+  const year = new Date().getFullYear();
   return (
     <div className="w-full bg-[#EFF2F4] border-t border-gray-200 py-5 select-none">
       <div className="max-w-360 mx-auto px-4 md:px-8 xl:px-32.5 flex flex-col sm:flex-row items-center justify-between gap-4">
         {/* Left Side: Copyright */}
         <span className="text-[#505050] text-[15px] font-normal leading-5">
-          &copy; 2023 Ecommerce.
+          &copy; { year } Ecommerce.
         </span>
 
         {/* Right Side: Language Dropdown Selection */}
