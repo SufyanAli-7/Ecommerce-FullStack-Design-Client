@@ -80,7 +80,7 @@ const TopFooter = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
               </svg>
             </div>
-            <span className="text-2xl font-bold tracking-tight text-[#8CB7F5] select-none">
+            <span className="text-2xl font-bold tracking-tight text-[#8CB7F5] hover:text-[#0D6EFD] cursor-pointer transition-colors duration-200 select-none">
               Brand
             </span>
           </div>
