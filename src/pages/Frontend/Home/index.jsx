@@ -6,6 +6,7 @@ import TechItems from './TechItems'
 import RecommendItems from './RecommendItems'
 import Services from './Services'
 import Subscribe from './Subscribe'
+import Country from './Country'
 
 const Home = () => {
     return (
@@ -16,6 +17,7 @@ const Home = () => {
             <TechItems />
             <RecommendItems />
             <Services />
+            <Country />
             <Subscribe />
         </>
     )
