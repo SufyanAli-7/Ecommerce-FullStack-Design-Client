@@ -7,7 +7,7 @@ import Dashboard from './Dashboard'
 const Index = () => {
     return (
         <Routes>
-            <Route path="/" element={<Frontend />} />
+            <Route path="/*" element={<Frontend />} />
             <Route path="/auth/*" element={<Auth />} />
             <Route path="/dashboard/*" element={<Dashboard />} />
         </Routes>
