@@ -89,7 +89,7 @@ const DealsOffers = () => {
           {/* Left Timer Column */}
           <div className="col-span-3 p-6 border-r border-[#E3E8EE] flex flex-col justify-start gap-5">
             <div>
-              <h2 className="text-[20px] font-bold text-[#1C1C1C] tracking-tight leading-snug">
+              <h2 className="text-[20px] font-semibold text-[#1C1C1C] tracking-tight leading-snug">
                 Deals and offers
               </h2>
               <p className="text-[15px] font-normal text-[#8B96A5] mt-1 leading-normal">
