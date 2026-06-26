@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
-import { Input, Select, Button, Drawer } from 'antd'
-import { Link } from 'react-router-dom'
+import { Input, Select, Button, Drawer, Popover } from 'antd'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '@/context/AuthContext'
 
 const actionItems = [
   {
@@ -12,10 +13,10 @@ const actionItems = [
     ),
   },
   {
-    label: 'Message',
+    label: 'Products',
     icon: (
       <svg className="w-5 h-5 transition-transform group-hover:scale-105" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
       </svg>
     ),
   },
@@ -40,6 +41,7 @@ const actionItems = [
 const menuSection1 = [
   {
     label: 'Home',
+    to: '/',
     icon: (
       <svg className="w-6 h-6 text-[#8B96A5]" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
@@ -47,10 +49,11 @@ const menuSection1 = [
     ),
   },
   {
-    label: 'Categories',
+    label: 'Products',
+    to: '/products',
     icon: (
       <svg className="w-6 h-6 text-[#8B96A5]" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
       </svg>
     ),
   },
@@ -107,6 +110,64 @@ const menuSection3 = [
 
 const Topbar = () => {
   const [drawerVisible, setDrawerVisible] = useState(false);
+  const navigate = useNavigate();
+  const { isAuth, user, handleLogout } = useAuth();
+
+  const profileContent = (
+    <div className="p-3 w-56 flex flex-col font-sans select-none">
+      {isAuth ? (
+        <>
+          <div className="flex flex-col mb-4">
+            <span className="text-sm font-semibold text-[#1C1C1C] truncate">
+              {user.userName || user.name || 'User'}
+            </span>
+            <span className="text-xs text-[#8B96A5] truncate mt-0.5">
+              {user.email || ''}
+            </span>
+          </div>
+          <div className="flex flex-col gap-2.5">
+            <Button
+              type="primary"
+              onClick={() => navigate('/dashboard')}
+              className="w-full bg-[#0D6EFD] hover:bg-[#0b5ed7] text-white text-xs font-semibold py-1.5 h-8 rounded-md cursor-pointer transition-colors border-none shadow-none flex items-center justify-center"
+            >
+              Dashboard
+            </Button>
+            <Button
+              type="default"
+              onClick={handleLogout}
+              className="w-full bg-white hover:bg-neutral-50 text-red-500 hover:text-red-650 border border-gray-200 text-xs font-semibold py-1.5 h-8 rounded-md cursor-pointer transition-colors flex items-center justify-center"
+            >
+              Logout
+            </Button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="flex flex-col mb-3">
+            <span className="text-sm font-semibold text-[#1C1C1C]">Welcome</span>
+            <span className="text-xs text-[#8B96A5] mt-0.5">Sign in to manage your account</span>
+          </div>
+          <div className="flex flex-col gap-2">
+            <Button
+              type="primary"
+              onClick={() => navigate('/auth/login')}
+              className="w-full bg-[#0D6EFD] hover:bg-[#0b5ed7] text-white text-xs font-semibold py-1.5 h-8 rounded-md cursor-pointer border-none shadow-none flex items-center justify-center"
+            >
+              Sign in
+            </Button>
+            <Button
+              type="default"
+              onClick={() => navigate('/auth/register')}
+              className="w-full bg-white hover:bg-neutral-50 text-[#0D6EFD] hover:text-[#0D6EFD]/90 border border-gray-200 text-xs font-semibold py-1.5 h-8 rounded-md cursor-pointer flex items-center justify-center"
+            >
+              Register
+            </Button>
+          </div>
+        </>
+      )}
+    </div>
+  );
 
   return (
     <div className="w-full bg-white border-b border-gray-200">
@@ -162,6 +223,8 @@ const Topbar = () => {
         <div className="hidden lg:flex items-center gap-7">
           {actionItems.map((item, index) => {
             const isCart = item.label === 'My cart';
+            const isProfile = item.label === 'Profile';
+            const isProducts = item.label === 'Products';
             const actionNode = (
               <div className="flex flex-col items-center justify-center text-[#8B96A5] hover:text-[#0D6EFD] cursor-pointer transition-colors group select-none">
                 <div className="flex items-center justify-center w-6 h-6 mb-1">
@@ -170,6 +233,20 @@ const Topbar = () => {
                 <span className="text-[12px] font-normal leading-3.75">{item.label}</span>
               </div>
             );
+            if (isProfile) {
+              return (
+                <Popover key={index} content={profileContent} trigger="hover" placement="bottomRight" arrow={false}>
+                  {actionNode}
+                </Popover>
+              );
+            }
+            if (isProducts) {
+              return (
+                <Link key={index} to="/products" className="no-underline">
+                  {actionNode}
+                </Link>
+              );
+            }
             return isCart ? (
               <Link key={index} to="/cart" className="no-underline">
                 {actionNode}
@@ -219,11 +296,13 @@ const Topbar = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
             </Link>
-            <div className="text-[#1C1C1C] hover:text-[#0D6EFD] cursor-pointer transition-colors p-1">
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
-            </div>
+            <Popover content={profileContent} trigger="click" placement="bottomRight" arrow={false}>
+              <div className="text-[#1C1C1C] hover:text-[#0D6EFD] cursor-pointer transition-colors p-1">
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+              </div>
+            </Popover>
           </div>
         </div>
 
@@ -262,7 +341,7 @@ const Topbar = () => {
         styles={{ body: { padding: 0 } }}
       >
         {/* Drawer Header Block */}
-        <div className="relative bg-[#EFF2F4] h-28.25 p-5 flex flex-col justify-end">
+        <div className="relative bg-[#EFF2F4] h-auto pt-8 pb-5 px-5 flex flex-col justify-end">
           {/* Custom Close Button */}
           <button
             onClick={() => setDrawerVisible(false)}
@@ -280,9 +359,34 @@ const Topbar = () => {
                 <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
               </svg>
             </div>
-            <div className="text-base font-normal text-[#1C1C1C] cursor-pointer hover:underline leading-5">
-              Sign in | Register
-            </div>
+            {isAuth ? (
+              <div className="text-base font-normal text-[#1C1C1C] leading-5 flex flex-col gap-1">
+                <span className="font-semibold text-sm text-[#1C1C1C]">
+                  Hi, {user.userName || user.name || 'User'}
+                </span>
+                <span className="text-xs text-neutral-500">
+                  {user.email}
+                </span>
+                <div className="flex gap-3 mt-1">
+                  <span onClick={() => { setDrawerVisible(false); navigate('/dashboard'); }} className="text-xs font-semibold text-[#0D6EFD] cursor-pointer hover:underline">
+                    Dashboard
+                  </span>
+                  <span onClick={() => { setDrawerVisible(false); handleLogout(); }} className="text-xs font-semibold text-red-500 cursor-pointer hover:underline">
+                    Logout
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div className="text-base font-normal text-[#1C1C1C] leading-5">
+                <Link to="/auth/login" onClick={() => setDrawerVisible(false)} className="text-[#1C1C1C] hover:text-[#0D6EFD] no-underline font-semibold hover:underline">
+                  Sign in
+                </Link>
+                <span className="mx-1 text-gray-400">|</span>
+                <Link to="/auth/register" onClick={() => setDrawerVisible(false)} className="text-[#1C1C1C] hover:text-[#0D6EFD] no-underline font-semibold hover:underline">
+                  Register
+                </Link>
+              </div>
+            )}
           </div>
         </div>
 
@@ -290,16 +394,17 @@ const Topbar = () => {
         <div className="py-2 flex flex-col">
           {/* Section 1 Menu Items */}
           {menuSection1.map((item, index) => (
-            <div
+            <Link
               key={index}
-              className="flex items-center gap-4 px-5 h-12 hover:bg-[#F7F9FC] cursor-pointer text-[#1C1C1C] hover:text-[#0D6EFD] transition-colors"
+              to={item.to || '/'}
+              className="flex items-center gap-4 px-5 h-12 hover:bg-[#F7F9FC] text-[#1C1C1C] hover:text-[#0D6EFD] transition-colors no-underline"
               onClick={() => setDrawerVisible(false)}
             >
               <div className="shrink-0 flex items-center justify-center w-6 h-6">
                 {item.icon}
               </div>
               <span className="text-base font-normal leading-5">{item.label}</span>
-            </div>
+            </Link>
           ))}
 
           {/* Section Divider 1 */}
