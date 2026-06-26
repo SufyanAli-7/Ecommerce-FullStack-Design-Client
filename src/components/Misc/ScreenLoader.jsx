@@ -1,42 +1,26 @@
 import React from 'react'
-import { motion } from 'framer-motion'
 
 const ScreenLoader = () => {
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-zinc-950">
-      {/* Background Gradients */}
-      <div className="absolute top-[35%] left-[35%] w-[30%] h-[30%] rounded-full bg-blue-600/10 blur-[100px] pointer-events-none" />
-      <div className="absolute bottom-[35%] right-[35%] w-[30%] h-[30%] rounded-full bg-indigo-600/10 blur-[100px] pointer-events-none" />
-
-      <div className="relative flex flex-col items-center justify-center">
-        {/* Glow Ring outer spinner */}
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ repeat: Infinity, duration: 1.8, ease: "linear" }}
-          className="w-20 h-20 rounded-full border border-zinc-800 border-t-blue-500 border-r-indigo-500 shadow-md shadow-blue-500/5"
-        />
-
-        {/* Center Logo Icon */}
-        <motion.div
-          animate={{ scale: [0.95, 1.05, 0.95] }}
-          transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-          className="absolute w-12 h-12 rounded-xl bg-linear-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/20"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#F7FAFC] select-none font-sans">
+      
+      <div className="relative flex items-center justify-center">
+        {/* Outer spinner ring */}
+        <div className="w-16 h-16 rounded-full border-2 border-[#DEE2E7] border-t-[#0D6EFD] border-r-[#0D6EFD] animate-spin" />
+        
+        {/* Center Brand Icon */}
+        <div className="absolute w-9 h-9 bg-[#0D6EFD] rounded-lg flex items-center justify-center shadow-xs animate-pulse">
+          <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
           </svg>
-        </motion.div>
+        </div>
       </div>
 
-      {/* Loading Text */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: [0.4, 1, 0.4] }}
-        transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-        className="mt-8 text-zinc-400 text-sm font-semibold tracking-wider font-mono uppercase"
-      >
-        Initializing Dev<span className="text-blue-500">Folio</span>...
-      </motion.div>
+      {/* Loading text */}
+      <div className="mt-5 text-[#505050] text-[14px] font-semibold tracking-wide animate-pulse">
+        Initializing...
+      </div>
+
     </div>
   )
 }

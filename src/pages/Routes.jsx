@@ -1,10 +1,11 @@
 import React from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, Navigate } from 'react-router-dom'
 import Frontend from './Frontend'
 import Auth from './Auth'
 import Dashboard from './Dashboard'
 import Page404 from '@/components/Misc/Page404'
 import { useAuth } from '@/context/AuthContext'
+import ProtectedRoute from '@/components/Misc/ProtectedRoute'
 
 const Index = () => {
     const { isAuth } = useAuth()
