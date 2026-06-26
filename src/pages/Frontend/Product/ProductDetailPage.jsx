@@ -76,7 +76,7 @@ const ProductDetailPage = () => {
 
   return (
     <div className="w-full bg-[#F7FAFC] font-sans flex flex-col min-h-screen">
-      
+
       {/* ========================================================================= */}
       {/* MOBILE-ONLY NAVIGATION HEADER */}
       {/* ========================================================================= */}
@@ -90,9 +90,11 @@ const ProductDetailPage = () => {
           </svg>
         </button>
         <div className="flex items-center gap-5 text-[#1C1C1C]">
-          <svg className="w-6 h-6 cursor-pointer hover:text-[#0D6EFD]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
-          </svg>
+          <Link to="/cart" className="text-[#1C1C1C] hover:text-[#0D6EFD]">
+            <svg className="w-6 h-6 cursor-pointer hover:text-[#0D6EFD]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+            </svg>
+          </Link>
           <svg className="w-6 h-6 cursor-pointer hover:text-[#0D6EFD]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
           </svg>
@@ -103,7 +105,7 @@ const ProductDetailPage = () => {
       {/* DESKTOP BREADCRUMBS */}
       {/* ========================================================================= */}
       <div className="max-w-360 mx-auto px-4 md:px-8 xl:px-32.5 w-full flex-1 flex flex-col">
-        
+
         {/* Breadcrumb strip (desktop only) */}
         <div className="hidden lg:block py-4">
           <Breadcrumb
@@ -121,7 +123,7 @@ const ProductDetailPage = () => {
         {/* MAIN PRODUCT AREA (Responsive columns layout) */}
         {/* ========================================================================= */}
         <div className="w-full bg-white border border-[#DEE2E7] lg:rounded-lg p-0 lg:p-6 flex flex-col lg:flex-row gap-6 justify-between select-none">
-          
+
           {/* 1. Left Gallery Column */}
           <div className="w-full lg:w-[380px] xl:w-[380px] flex flex-col shrink-0">
             {/* Main Preview Box */}
@@ -159,11 +161,10 @@ const ProductDetailPage = () => {
                 <div
                   key={i}
                   onClick={() => setActiveImgIndex(i)}
-                  className={`w-14 h-14 border rounded-md p-0.5 cursor-pointer flex items-center justify-center shrink-0 bg-white transition-all ${
-                    activeImgIndex === i
+                  className={`w-14 h-14 border rounded-md p-0.5 cursor-pointer flex items-center justify-center shrink-0 bg-white transition-all ${activeImgIndex === i
                       ? 'border-[#1C1C1C] border-2 shadow-xs'
                       : 'border-[#DEE2E7] hover:border-[#0D6EFD]'
-                  }`}
+                    }`}
                 >
                   <img src={img} alt={`Thumbnail ${i}`} className="max-h-[95%] max-w-[95%] object-contain" />
                 </div>
@@ -240,16 +241,15 @@ const ProductDetailPage = () => {
             <div className="flex items-center gap-3 lg:hidden mt-4">
               <Button
                 type="primary"
-                onClick={() => {}}
+                onClick={() => { }}
                 className="flex-1 bg-[#0D6EFD] border-none text-[15px] font-semibold h-11 rounded-lg animate-none"
               >
                 Send inquiry
               </Button>
               <button
                 onClick={() => setIsFavorite(!isFavorite)}
-                className={`w-11 h-11 border border-[#DEE2E7] rounded-lg flex items-center justify-center shrink-0 shadow-xs cursor-pointer ${
-                  isFavorite ? 'bg-red-50 text-red-500 border-red-200' : 'bg-white text-[#0D6EFD]'
-                }`}
+                className={`w-11 h-11 border border-[#DEE2E7] rounded-lg flex items-center justify-center shrink-0 shadow-xs cursor-pointer ${isFavorite ? 'bg-red-50 text-red-500 border-red-200' : 'bg-white text-[#0D6EFD]'
+                  }`}
               >
                 <svg className="w-6 h-6" fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
@@ -342,9 +342,9 @@ const ProductDetailPage = () => {
               <div className="flex items-center gap-3.5">
                 {/* Flag (Germany) SVG */}
                 <svg className="w-6 h-4 border border-gray-100 object-cover shadow-2xs" viewBox="0 0 5 3">
-                  <rect width="5" height="3" y="0" fill="#000"/>
-                  <rect width="5" height="2" y="1" fill="#D00"/>
-                  <rect width="5" height="1" y="2" fill="#FFCE00"/>
+                  <rect width="5" height="3" y="0" fill="#000" />
+                  <rect width="5" height="2" y="1" fill="#D00" />
+                  <rect width="5" height="1" y="2" fill="#FFCE00" />
                 </svg>
                 <span className="text-[#505050]">Germany, Berlin</span>
               </div>
@@ -366,7 +366,7 @@ const ProductDetailPage = () => {
             <div className="flex flex-col gap-2 mt-4.5">
               <Button
                 type="primary"
-                onClick={() => {}}
+                onClick={() => { }}
                 className="w-full bg-[#0D6EFD] hover:bg-[#0D6EFD]/90 border-none font-semibold h-10 rounded-lg select-none"
               >
                 Send inquiry
@@ -415,9 +415,9 @@ const ProductDetailPage = () => {
           <div className="flex flex-row items-center gap-x-5 gap-y-1.5 flex-wrap text-[13px] text-[#8B96A5]">
             <div className="flex items-center gap-1.5">
               <svg className="w-5 h-3 border border-gray-100 object-cover shadow-2xs" viewBox="0 0 5 3">
-                <rect width="5" height="3" y="0" fill="#000"/>
-                <rect width="5" height="2" y="1" fill="#D00"/>
-                <rect width="5" height="1" y="2" fill="#FFCE00"/>
+                <rect width="5" height="3" y="0" fill="#000" />
+                <rect width="5" height="2" y="1" fill="#D00" />
+                <rect width="5" height="1" y="2" fill="#FFCE00" />
               </svg>
               <span>Germany</span>
             </div>
@@ -440,7 +440,7 @@ const ProductDetailPage = () => {
         {/* DESKTOP DESCRIPTION TABS & SIDEBAR */}
         {/* ========================================================================= */}
         <div className="w-full flex flex-col lg:flex-row gap-7.5 mt-7 select-none items-start">
-          
+
           {/* Left Tabs Content Area */}
           <div className="flex-1 w-full bg-white border border-[#DEE2E7] rounded-lg p-5 text-left">
             {/* Custom Tab headers */}
@@ -454,11 +454,10 @@ const ProductDetailPage = () => {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`pb-3 font-semibold text-[15px] cursor-pointer transition-colors relative bg-transparent border-none ${
-                    activeTab === tab.id
+                  className={`pb-3 font-semibold text-[15px] cursor-pointer transition-colors relative bg-transparent border-none ${activeTab === tab.id
                       ? 'text-[#0D6EFD]'
                       : 'text-[#8B96A5] hover:text-[#505050]'
-                  }`}
+                    }`}
                 >
                   {tab.label}
                   {activeTab === tab.id && (

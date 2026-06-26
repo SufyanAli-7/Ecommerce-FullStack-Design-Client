@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { Input, Select, Button, Drawer } from 'antd'
+import { Link } from 'react-router-dom'
 
 const actionItems = [
   {
@@ -159,14 +160,26 @@ const Topbar = () => {
 
         {/* Right Section: Actions Group */}
         <div className="hidden lg:flex items-center gap-7">
-          {actionItems.map((item, index) => (
-            <div key={index} className="flex flex-col items-center justify-center text-[#8B96A5] hover:text-[#0D6EFD] cursor-pointer transition-colors group select-none">
-              <div className="flex items-center justify-center w-6 h-6 mb-1">
-                {item.icon}
+          {actionItems.map((item, index) => {
+            const isCart = item.label === 'My cart';
+            const actionNode = (
+              <div className="flex flex-col items-center justify-center text-[#8B96A5] hover:text-[#0D6EFD] cursor-pointer transition-colors group select-none">
+                <div className="flex items-center justify-center w-6 h-6 mb-1">
+                  {item.icon}
+                </div>
+                <span className="text-[12px] font-normal leading-3.75">{item.label}</span>
               </div>
-              <span className="text-[12px] font-normal leading-3.75">{item.label}</span>
-            </div>
-          ))}
+            );
+            return isCart ? (
+              <Link key={index} to="/cart" className="no-underline">
+                {actionNode}
+              </Link>
+            ) : (
+              <div key={index}>
+                {actionNode}
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -201,11 +214,11 @@ const Topbar = () => {
 
           {/* Right Action Icons (Cart & Profile only) */}
           <div className="flex items-center gap-4">
-            <div className="text-[#1C1C1C] hover:text-[#0D6EFD] cursor-pointer transition-colors p-1">
+            <Link to="/cart" className="text-[#1C1C1C] hover:text-[#0D6EFD] cursor-pointer transition-colors p-1">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
-            </div>
+            </Link>
             <div className="text-[#1C1C1C] hover:text-[#0D6EFD] cursor-pointer transition-colors p-1">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
