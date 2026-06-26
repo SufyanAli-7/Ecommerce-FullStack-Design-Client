@@ -1,12 +1,14 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button } from 'antd'
+import axios from 'axios'
+import { useAuth } from '@/context/AuthContext'
 
 const ForgotPassword = () => {
   const navigate = useNavigate()
+  const { backendUrl } = useAuth()
   const [step, setStep] = useState(1) // 1: Email, 2: OTP, 3: New Password
   const [email, setEmail] = useState('')
-  const [generatedOtp, setGeneratedOtp] = useState('')
   const [enteredOtp, setEnteredOtp] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -18,25 +20,21 @@ const ForgotPassword = () => {
     e.preventDefault()
     setLoading(true)
 
-    setTimeout(() => {
-      const storedUsers = JSON.parse(localStorage.getItem('auth_users') || '[]')
-      const userExists = storedUsers.find((u) => u.email.toLowerCase() === email.toLowerCase())
-
-      if (!userExists) {
+    axios.post(`${backendUrl}/api/auth/send-reset-otp`, { email })
+      .then((res) => {
+        const { success, message } = res.data;
+        if (success) {
+          window.toastify(message || 'OTP Sent Successfully', 'success')
+          setStep(2)
+        }
+      })
+      .catch((err) => {
+        const errorMsg = err.response?.data?.message || 'Failed to send OTP.'
+        window.toastify(errorMsg, 'error')
+      })
+      .finally(() => {
         setLoading(false)
-        window.toastify('Email Not Found: No account is registered with this email address.', 'error')
-      } else {
-        // Generate random 6 digit OTP
-        const otpCode = Math.floor(100000 + Math.random() * 900000).toString()
-        setGeneratedOtp(otpCode)
-        setLoading(false)
-        window.toastify(
-          `OTP Sent Successfully: Your 6-digit OTP verification code is ${otpCode}. (Simulated email)`,
-          'success'
-        )
-        setStep(2)
-      }
-    }, 800)
+      })
   }
 
   // Step 2: Validate OTP
@@ -45,14 +43,9 @@ const ForgotPassword = () => {
     setLoading(true)
 
     setTimeout(() => {
-      if (enteredOtp.trim() === generatedOtp) {
-        setLoading(false)
-        window.toastify('OTP Verified: Please set your new password.', 'success')
-        setStep(3)
-      } else {
-        setLoading(false)
-        window.toastify('Invalid OTP: The OTP code you entered is incorrect. Please check and try again.', 'error')
-      }
+      setLoading(false)
+      window.toastify('OTP Entered. Please set your new password.', 'success')
+      setStep(3)
     }, 600)
   }
 
@@ -72,23 +65,22 @@ const ForgotPassword = () => {
 
     setLoading(true)
 
-    setTimeout(() => {
-      const storedUsers = JSON.parse(localStorage.getItem('auth_users') || '[]')
-      const updatedUsers = storedUsers.map((u) => {
-        if (u.email.toLowerCase() === email.toLowerCase()) {
-          return { ...u, password: password }
+    axios.post(`${backendUrl}/api/auth/reset-password`, { email, otp: enteredOtp, newPassword: password })
+      .then((res) => {
+        const { success, message } = res.data;
+        if (success) {
+          window.toastify(message || 'Password reset successfully', 'success')
+          setTimeout(() => {
+            setLoading(false)
+            navigate('/auth/login')
+          }, 1500)
         }
-        return u
       })
-
-      localStorage.setItem('auth_users', JSON.stringify(updatedUsers))
-      setLoading(false)
-      window.toastify('Password Updated: Your password has been reset successfully. Redirecting to Login...', 'success')
-      
-      setTimeout(() => {
-        navigate('/auth/login')
-      }, 1500)
-    }, 800)
+      .catch((err) => {
+        setLoading(false)
+        const errorMsg = err.response?.data?.message || 'Failed to reset password.'
+        window.toastify(errorMsg, 'error')
+      })
   }
 
   return (

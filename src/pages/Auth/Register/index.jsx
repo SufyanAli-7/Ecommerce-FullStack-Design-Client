@@ -1,9 +1,12 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button, Checkbox } from 'antd'
+import axios from 'axios'
+import { useAuth } from '@/context/AuthContext'
 
 const Register = () => {
   const navigate = useNavigate()
+  const { backendUrl } = useAuth()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -33,29 +36,22 @@ const Register = () => {
 
     setLoading(true)
 
-    setTimeout(() => {
-      const storedUsers = JSON.parse(localStorage.getItem('auth_users') || '[]')
-      
-      // Check if user already exists
-      const userExists = storedUsers.some((u) => u.email.toLowerCase() === email.toLowerCase())
-      if (userExists) {
+    axios.post(`${backendUrl}/api/auth/register`, { userName: name, email, password }, { withCredentials: true })
+      .then((res) => {
+        const { success, message } = res.data;
+        if (success) {
+          window.toastify(message || 'Registration Successful: Your account has been created! Redirecting to login...', 'success')
+          setTimeout(() => {
+            setLoading(false)
+            navigate('/auth/login')
+          }, 1500)
+        }
+      })
+      .catch((err) => {
         setLoading(false)
-        window.toastify('Registration Failed: This email is already registered. Try logging in.', 'error')
-        return
-      }
-
-      // Add new user
-      const newUser = { name, email, password }
-      storedUsers.push(newUser)
-      localStorage.setItem('auth_users', JSON.stringify(storedUsers))
-
-      setLoading(false)
-      window.toastify('Registration Successful: Your account has been created! Redirecting to login...', 'success')
-      
-      setTimeout(() => {
-        navigate('/auth/login')
-      }, 1500)
-    }, 800)
+        const errorMsg = err.response?.data?.message || 'Registration Failed. Please try again.'
+        window.toastify(errorMsg, 'error')
+      })
   }
 
   return (

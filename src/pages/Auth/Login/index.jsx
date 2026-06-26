@@ -1,9 +1,12 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button, Checkbox } from 'antd'
+import axios from 'axios'
+import { useAuth } from '@/context/AuthContext'
 
 const Login = () => {
   const navigate = useNavigate()
+  const { backendUrl, readProfile } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -14,30 +17,22 @@ const Login = () => {
     e.preventDefault()
     setLoading(true)
 
-    // Simulate short network delay
-    setTimeout(() => {
-      // Validate credentials using local storage
-      const storedUsers = JSON.parse(localStorage.getItem('auth_users') || '[]')
-      const matchedUser = storedUsers.find(
-        (u) => u.email.toLowerCase() === email.toLowerCase() && u.password === password
-      )
-
-      if (matchedUser) {
-        // Save current user state
-        localStorage.setItem(
-          'auth_current_user',
-          JSON.stringify({ name: matchedUser.name, email: matchedUser.email })
-        )
-        window.toastify('Login Successful: Welcome back to our shop!', 'success')
-        setTimeout(() => {
-          setLoading(false)
-          navigate('/')
-        }, 1500)
-      } else {
+    axios.post(`${backendUrl}/api/auth/login`, { email, password }, { withCredentials: true })
+      .then((res) => {
+        const { success, message } = res.data;
+        if (success) {
+          window.toastify(message || 'Login Successful: Welcome back to our shop!', 'success')
+          readProfile()
+          setTimeout(() => {
+            setLoading(false)
+          }, 1500)
+        }
+      })
+      .catch((err) => {
         setLoading(false)
-        window.toastify('Login Failed: Invalid email or password. Please try again.', 'error')
-      }
-    }, 800)
+        const errorMsg = err.response?.data?.message || 'Login Failed: Invalid email or password. Please try again.'
+        window.toastify(errorMsg, 'error')
+      })
   }
 
   return (
