@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button, Checkbox } from 'antd'
-import { authMessage } from '../../../config/message'
 
 const Register = () => {
   const navigate = useNavigate()
@@ -18,17 +17,17 @@ const Register = () => {
 
     // Valdidations
     if (password.length < 6) {
-      authMessage.error('Validation Failed', 'Password must be at least 6 characters long.')
+      window.toastify('Validation Failed: Password must be at least 6 characters long.', 'error')
       return
     }
 
     if (password !== confirmPassword) {
-      authMessage.error('Validation Failed', 'Passwords do not match. Please verify.')
+      window.toastify('Validation Failed: Passwords do not match. Please verify.', 'error')
       return
     }
 
     if (!termsAccepted) {
-      authMessage.warning('Terms & Conditions', 'You must agree with the terms and conditions to proceed.')
+      window.toastify('Terms & Conditions: You must agree with the terms and conditions to proceed.', 'warning')
       return
     }
 
@@ -41,7 +40,7 @@ const Register = () => {
       const userExists = storedUsers.some((u) => u.email.toLowerCase() === email.toLowerCase())
       if (userExists) {
         setLoading(false)
-        authMessage.error('Registration Failed', 'This email is already registered. Try logging in.')
+        window.toastify('Registration Failed: This email is already registered. Try logging in.', 'error')
         return
       }
 
@@ -51,7 +50,7 @@ const Register = () => {
       localStorage.setItem('auth_users', JSON.stringify(storedUsers))
 
       setLoading(false)
-      authMessage.success('Registration Successful', 'Your account has been created! Redirecting to login...')
+      window.toastify('Registration Successful: Your account has been created! Redirecting to login...', 'success')
       
       setTimeout(() => {
         navigate('/auth/login')

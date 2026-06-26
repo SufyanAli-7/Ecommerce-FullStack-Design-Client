@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button, Checkbox } from 'antd'
-import { authMessage } from '../../../config/message'
 
 const Login = () => {
   const navigate = useNavigate()
@@ -29,14 +28,14 @@ const Login = () => {
           'auth_current_user',
           JSON.stringify({ name: matchedUser.name, email: matchedUser.email })
         )
-        authMessage.success('Login Successful', 'Welcome back to our shop!')
+        window.toastify('Login Successful: Welcome back to our shop!', 'success')
         setTimeout(() => {
           setLoading(false)
           navigate('/')
         }, 1500)
       } else {
         setLoading(false)
-        authMessage.error('Login Failed', 'Invalid email or password. Please try again.')
+        window.toastify('Login Failed: Invalid email or password. Please try again.', 'error')
       }
     }, 800)
   }

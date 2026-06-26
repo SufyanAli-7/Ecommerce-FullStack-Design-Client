@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button } from 'antd'
-import { authMessage } from '../../../config/message'
 
 const ForgotPassword = () => {
   const navigate = useNavigate()
@@ -25,15 +24,15 @@ const ForgotPassword = () => {
 
       if (!userExists) {
         setLoading(false)
-        authMessage.error('Email Not Found', 'No account is registered with this email address.')
+        window.toastify('Email Not Found: No account is registered with this email address.', 'error')
       } else {
         // Generate random 6 digit OTP
         const otpCode = Math.floor(100000 + Math.random() * 900000).toString()
         setGeneratedOtp(otpCode)
         setLoading(false)
-        authMessage.success(
-          'OTP Sent Successfully',
-          `Your 6-digit OTP verification code is ${otpCode}. (Simulated email)`
+        window.toastify(
+          `OTP Sent Successfully: Your 6-digit OTP verification code is ${otpCode}. (Simulated email)`,
+          'success'
         )
         setStep(2)
       }
@@ -48,11 +47,11 @@ const ForgotPassword = () => {
     setTimeout(() => {
       if (enteredOtp.trim() === generatedOtp) {
         setLoading(false)
-        authMessage.success('OTP Verified', 'Please set your new password.')
+        window.toastify('OTP Verified: Please set your new password.', 'success')
         setStep(3)
       } else {
         setLoading(false)
-        authMessage.error('Invalid OTP', 'The OTP code you entered is incorrect. Please check and try again.')
+        window.toastify('Invalid OTP: The OTP code you entered is incorrect. Please check and try again.', 'error')
       }
     }, 600)
   }
@@ -62,12 +61,12 @@ const ForgotPassword = () => {
     e.preventDefault()
 
     if (password.length < 6) {
-      authMessage.error('Validation Failed', 'Password must be at least 6 characters long.')
+      window.toastify('Validation Failed: Password must be at least 6 characters long.', 'error')
       return
     }
 
     if (password !== confirmPassword) {
-      authMessage.error('Validation Failed', 'Passwords do not match. Please verify.')
+      window.toastify('Validation Failed: Passwords do not match. Please verify.', 'error')
       return
     }
 
@@ -84,7 +83,7 @@ const ForgotPassword = () => {
 
       localStorage.setItem('auth_users', JSON.stringify(updatedUsers))
       setLoading(false)
-      authMessage.success('Password Updated', 'Your password has been reset successfully. Redirecting to Login...')
+      window.toastify('Password Updated: Your password has been reset successfully. Redirecting to Login...', 'success')
       
       setTimeout(() => {
         navigate('/auth/login')
