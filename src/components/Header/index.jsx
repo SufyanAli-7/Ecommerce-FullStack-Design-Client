@@ -5,10 +5,10 @@ import Navbar from './Navbar'
 
 const Header = () => {
   const location = useLocation()
-  const isProductsPage = location.pathname === '/products'
+  const hideOnMobile = location.pathname.startsWith('/products') || location.pathname.startsWith('/product')
 
   return (
-    <header className={isProductsPage ? 'hidden lg:block w-full' : 'w-full'}>
+    <header className={hideOnMobile ? 'hidden lg:block w-full' : 'w-full'}>
       <Topbar/>
       <Navbar/>
     </header>

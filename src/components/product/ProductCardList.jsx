@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 const ProductCardList = ({ product }) => {
+  const navigate = useNavigate()
   const [isFavorite, setIsFavorite] = useState(false)
 
   // Render stars based on rating
@@ -8,7 +10,10 @@ const ProductCardList = ({ product }) => {
   const roundedRating = Math.round(ratingValue)
 
   return (
-    <div className="bg-white border border-[#E3E8EE] rounded-lg p-3 lg:p-5 flex flex-row justify-between relative hover:shadow-md transition-all duration-200 cursor-pointer select-none font-sans gap-3 lg:gap-6 text-left w-full">
+    <div
+      onClick={() => navigate(`/product/${product.id}`)}
+      className="bg-white border border-[#E3E8EE] rounded-lg p-3 lg:p-5 flex flex-row justify-between relative hover:shadow-md transition-all duration-200 cursor-pointer select-none font-sans gap-3 lg:gap-6 text-left w-full"
+    >
       
       {/* Left Image Column */}
       <div className="w-24 h-24 lg:w-48 lg:h-48 bg-[#FAFAFA] flex items-center justify-center rounded-lg border border-[#E3E8EE]/40 shrink-0 overflow-hidden select-none">
@@ -78,7 +83,7 @@ const ProductCardList = ({ product }) => {
           </div>
 
           {/* Product Description (hidden on mobile) */}
-          <p className="text-[#505050] text-[15px] font-normal leading-relaxed mt-3 max-w-[650px] line-clamp-2 hidden lg:block">
+          <p className="text-[#505050] text-[15px] font-normal leading-relaxed mt-3 max-w-162.5 line-clamp-2 hidden lg:block">
             {product.description || 'Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.'}
           </p>
         </div>
@@ -89,8 +94,9 @@ const ProductCardList = ({ product }) => {
           onClick={(e) => {
             e.preventDefault()
             e.stopPropagation()
+            navigate(`/product/${product.id}`)
           }}
-          className="text-[#0D6EFD] text-[15px] font-semibold hover:underline mt-4 block w-fit no-underline hidden lg:block"
+          className="text-[#0D6EFD] text-[15px] font-semibold hover:underline mt-4 block w-fit no-underline lg:block"
         >
           View details
         </a>

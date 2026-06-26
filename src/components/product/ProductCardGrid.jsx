@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 const ProductCardGrid = ({ product }) => {
+  const navigate = useNavigate()
   const [isFavorite, setIsFavorite] = useState(false)
 
   // Render stars based on rating
@@ -8,7 +10,10 @@ const ProductCardGrid = ({ product }) => {
   const roundedRating = Math.round(ratingValue)
 
   return (
-    <div className="bg-white border border-[#E3E8EE] rounded-lg p-4 flex flex-col justify-between relative hover:shadow-md transition-all duration-200 cursor-pointer select-none font-sans min-h-[310px] w-full">
+    <div
+      onClick={() => navigate(`/product/${product.id}`)}
+      className="bg-white border border-[#E3E8EE] rounded-lg p-4 flex flex-col justify-between relative hover:shadow-md transition-all duration-200 cursor-pointer select-none font-sans min-h-77.5 w-full"
+    >
       
       {/* Top Image Container */}
       <div className="h-40 lg:h-44 flex items-center justify-center bg-white relative w-full mb-3">
