@@ -1,8 +1,12 @@
 import React from 'react'
 import { Button } from 'antd'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '@/context/AuthContext'
 import heroBanner from '../../../assets/hero-banner.png'
 
 const Hero = () => {
+  const navigate = useNavigate()
+  const { isAuth, user, handleLogout } = useAuth()
   const categories = [
     'Automobiles',
     'Clothes and wear',
@@ -73,23 +77,48 @@ const Hero = () => {
                   </svg>
                 </div>
                 <div className="flex flex-col text-[#1C1C1C] text-[15px] leading-tight select-none">
-                  <span className="font-normal">Hi, user</span>
-                  <span className="font-normal mt-0.5 text-neutral-600 text-xs">let's get started</span>
+                  <span className="font-normal">Hi, {isAuth ? user.userName || user.name : 'user'}</span>
+                  <span className="font-normal mt-0.5 text-neutral-600 text-xs">
+                    {isAuth ? 'welcome back' : "let's get started"}
+                  </span>
                 </div>
               </div>
               <div className="flex flex-col gap-2 mt-1">
-                <Button
-                  type="primary"
-                  className="w-full bg-[#0D6EFD] hover:bg-[#0b5ed7] text-white text-sm font-semibold py-2 h-9 rounded-lg cursor-pointer transition-colors border-none shadow-none flex items-center justify-center select-none"
-                >
-                  Join now
-                </Button>
-                <Button
-                  type="default"
-                  className="w-full bg-white hover:bg-neutral-50 text-[#0D6EFD] hover:text-[#0D6EFD] border border-gray-200 text-sm font-semibold py-2 h-9 rounded-lg cursor-pointer transition-colors flex items-center justify-center select-none"
-                >
-                  Log in
-                </Button>
+                {isAuth ? (
+                  <>
+                    <Button
+                      type="primary"
+                      onClick={() => navigate('/dashboard')}
+                      className="w-full bg-[#0D6EFD] hover:bg-[#0b5ed7] text-white text-sm font-semibold py-2 h-9 rounded-lg cursor-pointer transition-colors border-none shadow-none flex items-center justify-center select-none"
+                    >
+                      Dashboard
+                    </Button>
+                    <Button
+                      type="default"
+                      onClick={handleLogout}
+                      className="w-full bg-white hover:bg-neutral-50 text-red-500 hover:text-red-650 border border-gray-200 text-sm font-semibold py-2 h-9 rounded-lg cursor-pointer transition-colors flex items-center justify-center select-none"
+                    >
+                      Log out
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button
+                      type="primary"
+                      onClick={() => navigate('/auth/register')}
+                      className="w-full bg-[#0D6EFD] hover:bg-[#0b5ed7] text-white text-sm font-semibold py-2 h-9 rounded-lg cursor-pointer transition-colors border-none shadow-none flex items-center justify-center select-none"
+                    >
+                      Join now
+                    </Button>
+                    <Button
+                      type="default"
+                      onClick={() => navigate('/auth/login')}
+                      className="w-full bg-white hover:bg-neutral-50 text-[#0D6EFD] hover:text-[#0D6EFD]/90 border border-gray-200 text-sm font-semibold py-2 h-9 rounded-lg cursor-pointer transition-colors flex items-center justify-center select-none"
+                    >
+                      Log in
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
 
