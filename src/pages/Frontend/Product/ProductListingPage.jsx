@@ -396,7 +396,7 @@ const ProductListingPage = () => {
         <div className="flex flex-col lg:flex-row gap-7.5 py-4 lg:py-0 lg:pb-12 items-start w-full">
           
           {/* Left Sidebar Filter Column (Desktop only) */}
-          <div className="hidden lg:block w-[240px] xl:w-[260px] shrink-0 bg-transparent">
+          <div className="hidden lg:block w-60 xl:w-65 shrink-0 bg-transparent">
             <FiltersSidebar
               selectedBrands={selectedBrands}
               onBrandChange={handleBrandChange}

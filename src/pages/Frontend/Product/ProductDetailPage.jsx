@@ -125,9 +125,9 @@ const ProductDetailPage = () => {
         <div className="w-full bg-white border border-[#DEE2E7] lg:rounded-lg p-0 lg:p-6 flex flex-col lg:flex-row gap-6 justify-between select-none">
 
           {/* 1. Left Gallery Column */}
-          <div className="w-full lg:w-[380px] xl:w-[380px] flex flex-col shrink-0">
+          <div className="w-full lg:w-95 xl:w-95 flex flex-col shrink-0">
             {/* Main Preview Box */}
-            <div className="w-full aspect-square lg:h-[380px] xl:h-[380px] bg-[#F7FAFC] lg:border border-[#DEE2E7] lg:rounded-lg flex items-center justify-center p-4 relative select-none">
+            <div className="w-full aspect-square lg:h-95 xl:h-95 bg-[#F7FAFC] lg:border border-[#DEE2E7] lg:rounded-lg flex items-center justify-center p-4 relative select-none">
               <img
                 src={clothingImages[activeImgIndex]}
                 alt="Product Preview"
@@ -259,29 +259,29 @@ const ProductDetailPage = () => {
 
             {/* Specifications list table */}
             <div className="mt-4.5 flex flex-col gap-2.5 text-[15px]">
-              <div className="grid grid-cols-3 max-w-[450px]">
+              <div className="grid grid-cols-3 max-w-112.5">
                 <span className="text-[#8B96A5] font-normal">Price:</span>
                 <span className="col-span-2 text-[#505050] font-normal">Negotiable</span>
               </div>
               <hr className="border-[#DEE2E7]/40 w-full" />
-              <div className="grid grid-cols-3 max-w-[450px]">
+              <div className="grid grid-cols-3 max-w-112.5">
                 <span className="text-[#8B96A5] font-normal">Type:</span>
                 <span className="col-span-2 text-[#505050] font-normal">Classic shirts</span>
               </div>
               <hr className="border-[#DEE2E7]/40 w-full" />
-              <div className="grid grid-cols-3 max-w-[450px]">
+              <div className="grid grid-cols-3 max-w-112.5">
                 <span className="text-[#8B96A5] font-normal">Material:</span>
                 <span className="col-span-2 text-[#505050] font-normal">Cotton, polyester</span>
               </div>
               <hr className="border-[#DEE2E7]/40 w-full" />
-              <div className="grid grid-cols-3 max-w-[450px]">
+              <div className="grid grid-cols-3 max-w-112.5">
                 <span className="text-[#8B96A5] font-normal">Design:</span>
                 <span className="col-span-2 text-[#505050] font-normal">Modern nice</span>
               </div>
               <hr className="border-[#DEE2E7]/40 w-full lg:hidden" />
 
               {/* Mobile-only item num */}
-              <div className="lg:hidden grid grid-cols-3 max-w-[450px]">
+              <div className="lg:hidden grid grid-cols-3 max-w-112.5">
                 <span className="text-[#8B96A5] font-normal">Item num:</span>
                 <span className="col-span-2 text-[#505050] font-normal">23421</span>
               </div>
@@ -289,19 +289,19 @@ const ProductDetailPage = () => {
 
               {/* Customization properties (desktop only) */}
               <div className="hidden lg:flex flex-col gap-2.5">
-                <div className="grid grid-cols-3 max-w-[450px]">
+                <div className="grid grid-cols-3 max-w-112.5">
                   <span className="text-[#8B96A5] font-normal">Customization:</span>
                   <span className="col-span-2 text-[#505050] font-normal leading-tight">
                     Customized logo and design custom packages
                   </span>
                 </div>
                 <hr className="border-[#DEE2E7]/40 w-full" />
-                <div className="grid grid-cols-3 max-w-[450px]">
+                <div className="grid grid-cols-3 max-w-112.5">
                   <span className="text-[#8B96A5] font-normal">Protection:</span>
                   <span className="col-span-2 text-[#505050] font-normal">Refund Policy</span>
                 </div>
                 <hr className="border-[#DEE2E7]/40 w-full" />
-                <div className="grid grid-cols-3 max-w-[450px]">
+                <div className="grid grid-cols-3 max-w-112.5">
                   <span className="text-[#8B96A5] font-normal">Warranty:</span>
                   <span className="col-span-2 text-[#505050] font-normal">2 years full warranty</span>
                 </div>
@@ -323,7 +323,7 @@ const ProductDetailPage = () => {
           </div>
 
           {/* 3. Right Supplier Column (Desktop only) */}
-          <div className="hidden lg:block w-[240px] xl:w-[280px] bg-white border border-[#DEE2E7] rounded-lg p-4 select-none shrink-0 self-start shadow-xs text-left">
+          <div className="hidden lg:block w-60 xl:w-70 bg-white border border-[#DEE2E7] rounded-lg p-4 select-none shrink-0 self-start shadow-xs text-left">
             <div className="flex items-center gap-3">
               {/* Logo / Initials */}
               <div className="w-12 h-12 bg-[#C3F2FF] text-[#46B7DB] font-bold text-[20px] rounded-md flex items-center justify-center select-none leading-none">
@@ -476,7 +476,7 @@ const ProductDetailPage = () => {
                   </p>
 
                   {/* Specifications Table (Figma matches) */}
-                  <div className="w-full max-w-[540px] border border-[#E2E8F0] rounded-md overflow-hidden bg-white mt-2 select-none">
+                  <div className="w-full max-w-135 border border-[#E2E8F0] rounded-md overflow-hidden bg-white mt-2 select-none">
                     <div className="grid grid-cols-2 border-b border-[#E2E8F0] h-9">
                       <div className="bg-[#EFF2F4] text-[#505050] font-normal flex items-center px-4.5 border-r border-[#E2E8F0] text-[14px]">Model</div>
                       <div className="flex items-center px-4.5 text-[14px]">#8786867</div>
@@ -567,7 +567,7 @@ const ProductDetailPage = () => {
           </div>
 
           {/* Right suggestions list column (Desktop only) */}
-          <div className="hidden lg:block w-[240px] xl:w-[280px] bg-white border border-[#DEE2E7] rounded-lg p-4 select-none shrink-0 self-start shadow-xs text-left">
+          <div className="hidden lg:block w-60 xl:w-70 bg-white border border-[#DEE2E7] rounded-lg p-4 select-none shrink-0 self-start shadow-xs text-left">
             <h3 className="text-[#1C1C1C] text-[16px] font-bold mb-4">You may like</h3>
             <div className="flex flex-col gap-4">
               {sidebarSuggestions.map((item) => (
