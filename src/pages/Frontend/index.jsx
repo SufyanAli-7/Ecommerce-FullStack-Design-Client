@@ -6,6 +6,7 @@ import ProductDetailPage from './Product/ProductDetailPage'
 import CartPage from './Cart/CartPage'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'    
+import Page404 from '@/components/Misc/Page404'
 
 const Frontend = () => {
     return (
@@ -17,6 +18,7 @@ const Frontend = () => {
                 <Route path="/product/:id" element={<ProductDetailPage />} />
                 <Route path="/product" element={<ProductDetailPage />} />
                 <Route path="/cart" element={<CartPage />} />
+                <Route path='*' element={<Page404 />} />
             </Routes>
             <Footer />
         </>
