@@ -10,13 +10,13 @@ import airMattress from '../../../assets/Air Mattress.png'
 import kitchenMixer from '../../../assets/Kitchen mixer.png'
 import dragonTree from '../../../assets/Dragon Tree.png'
 
-const RecommendItems = () => {
-  const products = [
+const RecommendItems = ({ products = [] }) => {
+  const defaultProducts = [
     {
       id: 1,
       price: '$10.30',
       title: 'T-shirts with multiple colors for men',
-      image: product4, // placeholder mapping using available assets
+      image: product4,
     },
     {
       id: 2,
@@ -74,6 +74,8 @@ const RecommendItems = () => {
     },
   ];
 
+  const displayProducts = products.length > 0 ? products : defaultProducts;
+
   return (
     <div className="w-full bg-[#F7FAFC] py-4 lg:py-6 font-sans">
       <div className="max-w-360 mx-auto px-4 md:px-8 xl:px-32.5">
@@ -85,31 +87,36 @@ const RecommendItems = () => {
 
         {/* Responsive Grid */}
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 lg:gap-5">
-          {products.map((item) => (
-            <div
-              key={item.id}
-              className="bg-white border border-[#E3E8EE] rounded-lg p-3 lg:p-4 flex flex-col justify-between hover:shadow-md transition-shadow duration-200 cursor-pointer select-none"
-            >
-              {/* Product Image */}
-              <div className="h-30 lg:h-37.5 flex items-center justify-center bg-transparent">
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  className="max-h-full max-w-full object-contain hover:scale-105 transition-transform duration-200"
-                />
-              </div>
+          {displayProducts.map((item) => {
+            const itemId = item._id || item.id;
+            const itemPrice = typeof item.price === 'number' ? `$${item.price.toFixed(2)}` : item.price;
+            
+            return (
+              <div
+                key={itemId}
+                className="bg-white border border-[#E3E8EE] rounded-lg p-3 lg:p-4 flex flex-col justify-between hover:shadow-md transition-shadow duration-200 cursor-pointer select-none"
+              >
+                {/* Product Image */}
+                <div className="h-30 lg:h-37.5 flex items-center justify-center bg-transparent">
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    className="max-h-full max-w-full object-contain hover:scale-105 transition-transform duration-200"
+                  />
+                </div>
 
-              {/* Product Details */}
-              <div className="mt-3 text-left flex flex-col">
-                <span className="text-[#1C1C1C] text-[16px] font-semibold leading-tight">
-                  {item.price}
-                </span>
-                <span className="text-[#606060] text-[13px] lg:text-[14px] font-normal leading-tight mt-1 line-clamp-2 h-10 overflow-hidden">
-                  {item.title}
-                </span>
+                {/* Product Details */}
+                <div className="mt-3 text-left flex flex-col">
+                  <span className="text-[#1C1C1C] text-[16px] font-semibold leading-tight">
+                    {itemPrice}
+                  </span>
+                  <span className="text-[#606060] text-[13px] lg:text-[14px] font-normal leading-tight mt-1 line-clamp-2 h-10 overflow-hidden">
+                    {item.title}
+                  </span>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
       </div>

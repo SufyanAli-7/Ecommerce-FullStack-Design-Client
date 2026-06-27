@@ -5,7 +5,7 @@ import product3 from '../../../assets/Product3.png'
 import product4 from '../../../assets/Product4.png'
 import product5 from '../../../assets/Product5.png'
 
-const DealsOffers = () => {
+const DealsOffers = ({ deals: dbDeals = [] }) => {
   // Countdown timer state initialized to 4 days, 13 hours, 34 minutes, 56 seconds
   const [timeLeft, setTimeLeft] = useState({ days: 4, hours: 13, minutes: 34, seconds: 56 });
 
@@ -44,7 +44,7 @@ const DealsOffers = () => {
 
   const formatNumber = (num) => String(num).padStart(2, '0');
 
-  const deals = [
+  const defaultDeals = [
     {
       id: 1,
       title: 'Smart watches',
@@ -76,6 +76,15 @@ const DealsOffers = () => {
       image: product5,
     },
   ];
+
+  const displayDeals = dbDeals.length > 0 
+    ? dbDeals.map(item => ({
+        id: item._id || item.id,
+        title: item.title,
+        discount: item.oldPrice ? `-${Math.round(((item.oldPrice - item.price) / item.oldPrice) * 100)}%` : '-20%',
+        image: item.image
+      }))
+    : defaultDeals;
 
   return (
     <div className="w-full bg-[#F7FAFC] py-2 lg:py-4 font-sans">
@@ -140,7 +149,7 @@ const DealsOffers = () => {
 
           {/* Product Columns (5 Columns) */}
           <div className="col-span-9 grid grid-cols-5">
-            {deals.map((item) => (
+            {displayDeals.map((item) => (
               <div
                 key={item.id}
                 className="col-span-1 p-4 flex flex-col items-center justify-between text-center min-h-58.75 border-r border-[#E3E8EE] hover:bg-neutral-50 transition-colors duration-150 last:border-r-0 cursor-pointer"
@@ -214,7 +223,7 @@ const DealsOffers = () => {
 
           {/* Horizontal Scroll Products Row */}
           <div className="flex flex-row overflow-x-auto gap-0 scrollbar-none mt-1">
-            {deals.map((item) => (
+            {displayDeals.map((item) => (
               <div
                 key={item.id}
                 className="flex flex-col items-center justify-between text-center p-4 w-35 shrink-0 border-r border-[#E3E8EE] bg-white last:border-r-0 hover:bg-neutral-50 transition-colors"

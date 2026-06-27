@@ -7,8 +7,8 @@ import product4 from '../../../assets/Product4.png'
 import product5 from '../../../assets/Product5.png'
 import banner2 from '@/assets/banner2.png'
 
-const TechItems = () => {
-  const products = [
+const TechItems = ({ products: dbProducts = [] }) => {
+  const defaultProducts = [
     {
       id: 1,
       title: 'Smart watches',
@@ -59,6 +59,15 @@ const TechItems = () => {
     },
   ];
 
+  const displayProducts = dbProducts.length > 0 
+    ? dbProducts.map(item => ({
+        id: item._id || item.id,
+        title: item.title,
+        price: typeof item.price === 'number' ? `From USD ${item.price.toFixed(2)}` : item.price,
+        image: item.image
+      }))
+    : defaultProducts;
+
   return (
     <div className="w-full bg-[#F7FAFC] py-2 lg:py-4 font-sans">
       <div className="max-w-360 mx-auto px-0 md:px-8 xl:px-32.5">
@@ -86,7 +95,7 @@ const TechItems = () => {
 
           {/* Right Product Grid (4 Columns x 2 Rows) */}
           <div className="flex-1 grid grid-cols-4 grid-rows-2">
-            {products.map((item, index) => {
+            {displayProducts.map((item, index) => {
               const hasRightBorder = (index % 4) !== 3;
               const hasBottomBorder = index < 4;
 
@@ -136,7 +145,7 @@ const TechItems = () => {
 
           {/* Horizontal Scroll Row */}
           <div className="flex flex-row overflow-x-auto gap-0 scrollbar-none">
-            {products.map((item) => (
+            {displayProducts.map((item) => (
               <div
                 key={item.id}
                 className="flex flex-col p-4 w-35 shrink-0 border-r border-[#E3E8EE] bg-white last:border-r-0 hover:bg-neutral-50 transition-colors"

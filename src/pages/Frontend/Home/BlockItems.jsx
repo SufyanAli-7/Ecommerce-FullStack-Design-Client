@@ -10,8 +10,8 @@ import newspaperHolder from '../../../assets/Newspaper Holder.jpg'
 import dragonTree from '../../../assets/Dragon Tree.png'
 import bannerBg from '../../../assets/banner.jpg'
 
-const BlockItems = () => {
-  const products = [
+const BlockItems = ({ products: dbProducts = [] }) => {
+  const defaultProducts = [
     {
       id: 1,
       title: 'Soft chairs',
@@ -62,6 +62,15 @@ const BlockItems = () => {
     },
   ];
 
+  const displayProducts = dbProducts.length > 0 
+    ? dbProducts.map(item => ({
+        id: item._id || item.id,
+        title: item.title,
+        price: typeof item.price === 'number' ? `From USD ${item.price.toFixed(2)}` : item.price,
+        image: item.image
+      }))
+    : defaultProducts;
+
   return (
     <div className="w-full bg-[#F7FAFC] py-2 lg:py-4 font-sans">
       <div className="max-w-360 mx-auto px-0 md:px-8 xl:px-32.5">
@@ -89,7 +98,7 @@ const BlockItems = () => {
 
           {/* Right Product Grid (4 Columns x 2 Rows) */}
           <div className="flex-1 grid grid-cols-4 grid-rows-2">
-            {products.map((item, index) => {
+            {displayProducts.map((item, index) => {
               // Borders mapping for 4-column 2-row layout:
               // - Right border: Column 1, 2, 3 (index % 4 !== 3)
               // - Bottom border: Row 1 (index < 4)
@@ -143,8 +152,8 @@ const BlockItems = () => {
           </div>
 
           {/* Horizontal Scroll Row */}
-          <div className="flex flex-row overflow-x-auto gap-0 scrollbar-none">
-            {products.map((item) => (
+          <div className="flex-row overflow-x-auto gap-0 scrollbar-none flex">
+            {displayProducts.map((item) => (
               <div
                 key={item.id}
                 className="flex flex-col p-4 w-35 shrink-0 border-r border-[#E3E8EE] bg-white last:border-r-0 hover:bg-neutral-50 transition-colors"
