@@ -11,7 +11,10 @@ const ProductToolbar = ({
   onVerifiedOnlyChange,
   onOpenMobileFilters,
   activeFiltersCount = 3,
+  selectedCategory = 'All',
 }) => {
+  const categoryLabel = selectedCategory === 'All' ? 'All Products' : selectedCategory;
+
   return (
     <div className="w-full bg-white select-none font-sans">
       
@@ -23,7 +26,7 @@ const ProductToolbar = ({
         {/* Left Side: Items Count */}
         <div className="text-left">
           <span className="text-[#1C1C1C] text-[16px] font-normal">
-            {itemCount.toLocaleString()} items in <strong className="font-semibold">Mobile accessory</strong>
+            {itemCount.toLocaleString()} items in <strong className="font-semibold capitalize">{categoryLabel}</strong>
           </span>
         </div>
 

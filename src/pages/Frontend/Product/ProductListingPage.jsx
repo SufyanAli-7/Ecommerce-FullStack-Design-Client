@@ -357,6 +357,7 @@ const ProductListingPage = () => {
               onVerifiedOnlyChange={setVerifiedOnly}
               onOpenMobileFilters={() => setMobileFiltersOpen(true)}
               activeFiltersCount={activeTags.length}
+              selectedCategory={selectedCategory}
             />
 
             {/* Active Filters Tags Strip */}
