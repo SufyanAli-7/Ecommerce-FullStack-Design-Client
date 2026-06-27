@@ -112,6 +112,28 @@ const Topbar = () => {
   const [drawerVisible, setDrawerVisible] = useState(false);
   const navigate = useNavigate();
   const { isAuth, user, handleLogout } = useAuth();
+  const [cartCount, setCartCount] = useState(0);
+
+  React.useEffect(() => {
+    const updateCount = () => {
+      try {
+        const items = JSON.parse(localStorage.getItem('cartItems') || '[]')
+        const count = items.reduce((acc, item) => acc + (item.qty || 1), 0)
+        setCartCount(count)
+      } catch (err) {
+        console.error(err)
+        setCartCount(0)
+      }
+    }
+
+    updateCount()
+    window.addEventListener('storage', updateCount)
+    window.addEventListener('cart-updated', updateCount)
+    return () => {
+      window.removeEventListener('storage', updateCount)
+      window.removeEventListener('cart-updated', updateCount)
+    }
+  }, []);
 
   const profileContent = (
     <div className="p-3 w-56 flex flex-col font-sans select-none">
@@ -229,9 +251,14 @@ const Topbar = () => {
             const isProfile = item.label === 'Profile';
             const isProducts = item.label === 'Products';
             const actionNode = (
-              <div className="flex flex-col items-center justify-center text-[#8B96A5] hover:text-[#0D6EFD] cursor-pointer transition-colors group select-none">
-                <div className="flex items-center justify-center w-6 h-6 mb-1">
+              <div className="flex flex-col items-center justify-center text-[#8B96A5] hover:text-[#0D6EFD] cursor-pointer transition-colors group select-none relative">
+                <div className="flex items-center justify-center w-6 h-6 mb-1 relative">
                   {item.icon}
+                  {isCart && cartCount > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 bg-[#EB001B] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center border border-white">
+                      {cartCount}
+                    </span>
+                  )}
                 </div>
                 <span className="text-[12px] font-normal leading-3.75">{item.label}</span>
               </div>
@@ -297,10 +324,15 @@ const Topbar = () => {
 
           {/* Right Action Icons (Cart & Profile only) */}
           <div className="flex items-center gap-4">
-            <Link to="/cart" className="text-[#1C1C1C] hover:text-[#0D6EFD] cursor-pointer transition-colors p-1">
+            <Link to="/cart" className="text-[#1C1C1C] hover:text-[#0D6EFD] cursor-pointer transition-colors p-1 relative">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
+              {cartCount > 0 && (
+                <span className="absolute top-0 right-0 bg-[#EB001B] text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center border border-white transform translate-x-1 -translate-y-1">
+                  {cartCount}
+                </span>
+              )}
             </Link>
             <Popover content={profileContent} trigger="click" placement="bottomRight" arrow={false}>
               <div className="text-[#1C1C1C] hover:text-[#0D6EFD] cursor-pointer transition-colors p-1">

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react'
-import { Breadcrumb, Rate, Button } from 'antd'
+import { Breadcrumb, Rate, Button, message } from 'antd'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import axios from 'axios'
 
@@ -105,6 +105,39 @@ const ProductDetailPage = () => {
 
   const handleNextImage = () => {
     setActiveImgIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1))
+  }
+
+  const addToCart = () => {
+    if (!product) return
+    try {
+      const currentCart = JSON.parse(localStorage.getItem('cartItems') || '[]')
+      const targetId = product._id || product.id
+      const existingItemIndex = currentCart.findIndex(item => (item._id || item.id) === targetId)
+
+      if (existingItemIndex > -1) {
+        currentCart[existingItemIndex].qty = (currentCart[existingItemIndex].qty || 1) + 1
+      } else {
+        currentCart.push({
+          id: targetId,
+          _id: product._id,
+          title: product.title,
+          price: product.price,
+          image: product.image,
+          qty: 1,
+          size: 'medium',
+          color: 'blue',
+          material: 'Cotton',
+          seller: product.brand || 'Supplier',
+        })
+      }
+
+      localStorage.setItem('cartItems', JSON.stringify(currentCart))
+      window.dispatchEvent(new Event('cart-updated'))
+      message.success('Added to cart successfully!')
+    } catch (err) {
+      console.error(err)
+      message.error('Failed to add item to cart')
+    }
   }
 
   if (loading) {
@@ -305,17 +338,24 @@ const ProductDetailPage = () => {
             </div>
 
             {/* Mobile View Primary Inquiry Action Banner */}
-            <div className="flex items-center gap-3 lg:hidden mt-4">
+            <div className="flex items-center gap-2.5 lg:hidden mt-4 w-full">
               <Button
                 type="primary"
+                onClick={addToCart}
+                className="flex-1 bg-[#FF9017] hover:bg-[#FF9017]/90 border-none text-[14.5px] font-semibold h-11 rounded-lg select-none"
+              >
+                Add to Cart
+              </Button>
+              <Button
+                type="default"
                 onClick={() => { }}
-                className="flex-1 bg-[#0D6EFD] border-none text-[15px] font-semibold h-11 rounded-lg animate-none"
+                className="flex-1 border-[#DEE2E7] hover:border-[#0D6EFD] hover:text-[#0D6EFD] text-[#0D6EFD] font-semibold h-11 rounded-lg bg-white select-none"
               >
                 Send inquiry
               </Button>
               <button
                 onClick={() => setIsFavorite(!isFavorite)}
-                className={`w-11 h-11 border border-[#DEE2E7] rounded-lg flex items-center justify-center shrink-0 shadow-xs cursor-pointer ${isFavorite ? 'bg-red-50 text-red-500 border-red-200' : 'bg-white text-[#0D6EFD]'
+                className={`w-11 h-11 border border-[#DEE2E7] rounded-lg flex items-center justify-center shrink-0 shadow-xs cursor-pointer ${isFavorite ? 'bg-red-50 text-red-500 border-red-200' : 'bg-white text-[#8B96A5]'
                   }`}
               >
                 <svg className="w-6 h-6" fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
@@ -430,8 +470,15 @@ const ProductDetailPage = () => {
             <div className="flex flex-col gap-2 mt-4.5">
               <Button
                 type="primary"
+                onClick={addToCart}
+                className="w-full bg-[#FF9017] hover:bg-[#FF9017]/90 border-none font-semibold h-10 rounded-lg select-none"
+              >
+                Add to Cart
+              </Button>
+              <Button
+                type="default"
                 onClick={() => { }}
-                className="w-full bg-[#0D6EFD] hover:bg-[#0D6EFD]/90 border-none font-semibold h-10 rounded-lg select-none"
+                className="w-full bg-[#0D6EFD] hover:bg-[#0D6EFD]/90 border-none font-semibold h-10 rounded-lg select-none text-white"
               >
                 Send inquiry
               </Button>

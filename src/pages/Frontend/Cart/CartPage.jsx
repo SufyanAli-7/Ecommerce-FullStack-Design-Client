@@ -1,88 +1,37 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import { Select, Button, message, Alert } from 'antd'
 import { useNavigate } from 'react-router-dom'
-
-// Import assets
-import cloth1 from '@/assets/1.jpg'
-import cloth4 from '@/assets/4.jpg'
-
-import product1 from '@/assets/Product1.png'
-import product2 from '@/assets/Product2.png'
-import product3 from '@/assets/Product3.png'
-import softChairs from '@/assets/Soft chairs.png'
-import tableLamp from '@/assets/Table Lamp.png'
 
 const CartPage = () => {
   const navigate = useNavigate()
 
-  // Initial cart items list matching Figma mockup
-  const [cartItems, setCartItems] = useState([
-    {
-      id: 1,
-      title: 'T-shirts with multiple colors, for men and lady',
-      size: 'medium',
-      color: 'blue',
-      material: 'Plastic', // Matches "Material: Plastic" in desktop screenshot
-      seller: 'Artel Market',
-      price: 78.99,
-      qty: 9,
-      image: cloth1,
-    },
-    {
-      id: 2,
-      title: 'Solid Backpack blue jeans large size',
-      size: 'medium',
-      color: 'blue',
-      material: 'Plastic',
-      seller: 'Best factory LLC',
-      price: 39.00,
-      qty: 3,
-      image: softChairs,
-    },
-    {
-      id: 3,
-      title: 'Water boiler black for kitchen, 1200 Watt',
-      size: 'medium',
-      color: 'blue',
-      material: 'Plastic',
-      seller: 'Artel Market',
-      price: 170.50,
-      qty: 1,
-      image: tableLamp, // Uses Table Lamp asset to match desktop mockup visual, titled boiler for mobile
-    },
-  ])
+  // Load from localStorage
+  const [cartItems, setCartItems] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('cartItems') || '[]')
+    } catch {
+      return []
+    }
+  })
 
-  // Initial saved for later list
-  const [savedItems, setSavedItems] = useState([
-    {
-      id: 101,
-      title: 'GoPro HERO6 4K Action Camera - Black',
-      price: 99.50,
-      image: product3,
-      description: 'GoPro HERO6 4K Action Camera - Black',
-    },
-    {
-      id: 102,
-      title: 'Regular Fit Resort Shirt Blue Classic',
-      price: 99.50,
-      image: cloth4,
-      description: 'GoPro HERO6 4K Action Camera - Black',
-    },
-    {
-      id: 103,
-      title: 'Apple Watch Series Space Gray Smart',
-      price: 99.50,
-      image: product1,
-      description: 'GoPro HERO6 4K Action Camera - Black',
-    },
-    {
-      id: 104,
-      title: 'Premium Multitask Travel Laptop 16GB',
-      price: 99.50,
-      image: product2,
-      description: 'GoPro HERO6 4K Action Camera - Black',
-    },
-  ])
+  // Load saved items from localStorage
+  const [savedItems, setSavedItems] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('savedItems') || '[]')
+    } catch {
+      return []
+    }
+  })
+
+  // Sync with localStorage
+  useEffect(() => {
+    localStorage.setItem('cartItems', JSON.stringify(cartItems))
+    window.dispatchEvent(new Event('cart-updated'))
+  }, [cartItems])
+
+  useEffect(() => {
+    localStorage.setItem('savedItems', JSON.stringify(savedItems))
+  }, [savedItems])
 
   const [couponInput, setCouponInput] = useState('')
   const [discountPercent, setDiscountPercent] = useState(0)
@@ -91,28 +40,28 @@ const CartPage = () => {
   // Quantity handlers
   const handleQtyChange = (id, newQty) => {
     setCartItems(
-      cartItems.map((item) => (item.id === id ? { ...item, qty: newQty } : item))
+      cartItems.map((item) => ((item._id || item.id) === id ? { ...item, qty: newQty } : item))
     )
   }
 
   // Increment/decrement for mobile
   const handleMobileQtyIncrement = (id) => {
     setCartItems(
-      cartItems.map((item) => (item.id === id ? { ...item, qty: item.qty + 1 } : item))
+      cartItems.map((item) => ((item._id || item.id) === id ? { ...item, qty: item.qty + 1 } : item))
     )
   }
 
   const handleMobileQtyDecrement = (id) => {
     setCartItems(
       cartItems.map((item) =>
-        item.id === id && item.qty > 1 ? { ...item, qty: item.qty - 1 } : item
+        (item._id || item.id) === id && item.qty > 1 ? { ...item, qty: item.qty - 1 } : item
       )
     )
   }
 
   // Remove single item
   const handleRemoveItem = (id) => {
-    setCartItems(cartItems.filter((item) => item.id !== id))
+    setCartItems(cartItems.filter((item) => (item._id || item.id) !== id))
     message.success('Item removed from cart')
   }
 
@@ -124,11 +73,13 @@ const CartPage = () => {
 
   // Save for later
   const handleSaveForLater = (item) => {
-    setCartItems(cartItems.filter((i) => i.id !== item.id))
+    const itemId = item._id || item.id
+    setCartItems(cartItems.filter((i) => (i._id || i.id) !== itemId))
     setSavedItems([
       ...savedItems,
       {
-        id: item.id + 100, // new ID
+        id: itemId,
+        _id: item._id,
         title: item.title,
         price: item.price,
         image: item.image,
@@ -140,11 +91,13 @@ const CartPage = () => {
 
   // Move back to cart
   const handleMoveToCart = (item) => {
-    setSavedItems(savedItems.filter((i) => i.id !== item.id))
+    const itemId = item._id || item.id
+    setSavedItems(savedItems.filter((i) => (i._id || i.id) !== itemId))
     setCartItems([
       ...cartItems,
       {
-        id: item.id - 100,
+        id: itemId,
+        _id: item._id,
         title: item.title,
         size: 'medium',
         color: 'blue',
@@ -533,7 +486,7 @@ const CartPage = () => {
           {/* Desktop View Cards Grid (lg and above) */}
           <div className="hidden lg:grid grid-cols-4 gap-5 w-full bg-white border border-[#DEE2E7] rounded-lg p-5">
             {savedItems.map((item) => (
-              <div key={item.id} className="flex flex-col justify-between hover:shadow-xs select-none">
+              <div key={item._id || item.id} className="flex flex-col justify-between hover:shadow-xs select-none">
                 {/* Photo container */}
                 <div className="h-40 lg:h-44 w-full bg-[#FAFAFA] border border-[#DEE2E7]/40 rounded-lg p-2.5 flex items-center justify-center mb-3">
                   <img src={item.image} alt={item.title} className="max-h-full max-w-full object-contain" />
@@ -563,7 +516,7 @@ const CartPage = () => {
           {/* Mobile View Cards list (below lg) */}
           <div className="lg:hidden flex flex-col gap-3 px-4 w-full">
             {savedItems.map((item) => (
-              <div key={item.id} className="bg-white border border-[#DEE2E7] rounded-lg p-3 flex flex-row gap-4 items-center justify-between text-left select-none shadow-2xs">
+              <div key={item._id || item.id} className="bg-white border border-[#DEE2E7] rounded-lg p-3 flex flex-row gap-4 items-center justify-between text-left select-none shadow-2xs">
                 {/* Photo container */}
                 <div className="w-20 h-20 bg-[#FAFAFA] border border-[#DEE2E7]/40 rounded-lg p-1.5 flex items-center justify-center shrink-0">
                   <img src={item.image} alt={item.title} className="max-h-full max-w-full object-contain" />
@@ -586,7 +539,7 @@ const CartPage = () => {
                       Move to cart
                     </Button>
                     <button
-                      onClick={() => setSavedItems(savedItems.filter((i) => i.id !== item.id))}
+                      onClick={() => setSavedItems(savedItems.filter((i) => (i._id || i.id) !== (item._id || item.id)))}
                       className="text-[#FF9017] hover:text-[#D00] text-[12.5px] font-semibold hover:underline bg-transparent border-none cursor-pointer"
                     >
                       Remove
