@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Button, Layout, Menu, ConfigProvider } from 'antd';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
+import { HomeOutlined, UserOutlined, UnorderedListOutlined, PlusCircleOutlined } from '@ant-design/icons';
 import Routes from './Routes';
 import { items } from './SidebarItems';
 
@@ -9,8 +10,16 @@ const { Header, Content, Sider } = Layout;
 
 const Dashboard = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { handleLogout, user } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
+
+  const getLinkColor = (path) => {
+    if (path === '/dashboard') {
+      return location.pathname === '/dashboard' ? 'text-[#0D6EFD]' : 'text-[#505050]';
+    }
+    return location.pathname.startsWith(path) ? 'text-[#0D6EFD]' : 'text-[#505050]';
+  };
   
   const menuItems = items
     .filter(item => !item.allowedRoles || item.allowedRoles.includes(user?.role))
@@ -38,6 +47,7 @@ const Dashboard = () => {
           collapsed={collapsed}
           onCollapse={value => setCollapsed(value)}
           theme="light"
+          className="hidden md:block"
           style={{
             position: 'sticky',
             top: 0,
@@ -80,7 +90,10 @@ const Dashboard = () => {
               background: '#ffffff', 
               borderBottom: '1px solid #DEE2E7', 
               height: '72px',
-              padding: '0 24px'
+              padding: '0 24px',
+              position: 'sticky',
+              top: 0,
+              zIndex: 1000
             }}
           >
             {/* Left side: Page title and user role */}
@@ -112,11 +125,47 @@ const Dashboard = () => {
               </Button>
             </div>
           </Header>
-          <Content className='p-6' style={{ minHeight: 'auto' }}>    
+          <Content className='p-6 pb-24 md:pb-6' style={{ minHeight: 'auto' }}>    
              <Routes />      
           </Content>
         </Layout>
       </Layout>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <div className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-white border-t border-[#DEE2E7] flex items-center justify-around z-[1000] px-4 shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
+        <Link 
+          to="/" 
+          className="flex flex-col items-center gap-1 text-[#505050] hover:text-[#0D6EFD] transition-colors"
+        >
+          <HomeOutlined className="text-[20px]" />
+          <span className="text-[11px] font-bold">Home</span>
+        </Link>
+        <Link 
+          to="/dashboard" 
+          className={`flex flex-col items-center gap-1 ${getLinkColor('/dashboard')} hover:text-[#0D6EFD] transition-colors`}
+        >
+          <UserOutlined className="text-[20px]" />
+          <span className="text-[11px] font-bold">Dashboard</span>
+        </Link>
+        {user?.role === 'admin' && (
+          <>
+            <Link 
+              to="/dashboard/products" 
+              className={`flex flex-col items-center gap-1 ${getLinkColor('/dashboard/products')} hover:text-[#0D6EFD] transition-colors`}
+            >
+              <UnorderedListOutlined className="text-[20px]" />
+              <span className="text-[11px] font-bold">Products</span>
+            </Link>
+            <Link 
+              to="/dashboard/products/add" 
+              className={`flex flex-col items-center gap-1 ${getLinkColor('/dashboard/products/add')} hover:text-[#0D6EFD] transition-colors`}
+            >
+              <PlusCircleOutlined className="text-[20px]" />
+              <span className="text-[11px] font-bold">Add</span>
+            </Link>
+          </>
+        )}
+      </div>
     </ConfigProvider>
   );
 };
