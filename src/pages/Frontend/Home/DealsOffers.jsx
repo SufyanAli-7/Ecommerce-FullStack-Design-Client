@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import product1 from '../../../assets/Product1.png'
 import product2 from '../../../assets/Product2.png'
 import product3 from '../../../assets/Product3.png'
@@ -6,6 +7,7 @@ import product4 from '../../../assets/Product4.png'
 import product5 from '../../../assets/Product5.png'
 
 const DealsOffers = ({ deals: dbDeals = [] }) => {
+  const navigate = useNavigate()
   // Countdown timer state initialized to 4 days, 13 hours, 34 minutes, 56 seconds
   const [timeLeft, setTimeLeft] = useState({ days: 4, hours: 13, minutes: 34, seconds: 56 });
 
@@ -152,6 +154,7 @@ const DealsOffers = ({ deals: dbDeals = [] }) => {
             {displayDeals.map((item) => (
               <div
                 key={item.id}
+                onClick={() => navigate(`/product/${item.id}`)}
                 className="col-span-1 p-4 flex flex-col items-center justify-between text-center min-h-58.75 border-r border-[#E3E8EE] hover:bg-neutral-50 transition-colors duration-150 last:border-r-0 cursor-pointer"
               >
                 <div className="h-32 flex items-center justify-center">
@@ -226,7 +229,8 @@ const DealsOffers = ({ deals: dbDeals = [] }) => {
             {displayDeals.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col items-center justify-between text-center p-4 w-35 shrink-0 border-r border-[#E3E8EE] bg-white last:border-r-0 hover:bg-neutral-50 transition-colors"
+                onClick={() => navigate(`/product/${item.id}`)}
+                className="flex flex-col items-center justify-between text-center p-4 w-35 shrink-0 border-r border-[#E3E8EE] bg-white last:border-r-0 hover:bg-neutral-50 transition-colors cursor-pointer"
               >
                 <div className="h-28 flex items-center justify-center">
                   <img

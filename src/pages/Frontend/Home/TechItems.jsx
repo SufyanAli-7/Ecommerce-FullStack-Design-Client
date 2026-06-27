@@ -1,4 +1,5 @@
 import React from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Button } from 'antd'
 import product1 from '../../../assets/Product1.png'
 import product2 from '../../../assets/Product2.png'
@@ -8,6 +9,7 @@ import product5 from '../../../assets/Product5.png'
 import banner2 from '@/assets/banner2.png'
 
 const TechItems = ({ products: dbProducts = [] }) => {
+  const navigate = useNavigate()
   const defaultProducts = [
     {
       id: 1,
@@ -102,6 +104,7 @@ const TechItems = ({ products: dbProducts = [] }) => {
               return (
                 <div
                   key={item.id}
+                  onClick={() => navigate(`/product/${item.id}`)}
                   className={`relative col-span-1 p-5 bg-white flex flex-row justify-between min-h-31.75 hover:bg-neutral-50 transition-colors duration-150 cursor-pointer ${hasRightBorder ? 'border-r border-[#E3E8EE]' : ''
                     } ${hasBottomBorder ? 'border-b border-[#E3E8EE]' : ''
                     }`}
@@ -148,7 +151,8 @@ const TechItems = ({ products: dbProducts = [] }) => {
             {displayProducts.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col p-4 w-35 shrink-0 border-r border-[#E3E8EE] bg-white last:border-r-0 hover:bg-neutral-50 transition-colors"
+                onClick={() => navigate(`/product/${item.id}`)}
+                className="flex flex-col p-4 w-35 shrink-0 border-r border-[#E3E8EE] bg-white last:border-r-0 hover:bg-neutral-50 transition-colors cursor-pointer"
               >
                 {/* Product Image */}
                 <div className="h-28 flex items-center justify-center">

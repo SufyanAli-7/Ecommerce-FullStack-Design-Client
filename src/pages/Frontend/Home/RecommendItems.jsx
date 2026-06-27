@@ -1,4 +1,5 @@
 import React from 'react'
+import { useNavigate } from 'react-router-dom'
 import product1 from '../../../assets/Product1.png'
 import product2 from '../../../assets/Product2.png'
 import product3 from '../../../assets/Product3.png'
@@ -11,6 +12,7 @@ import kitchenMixer from '../../../assets/Kitchen mixer.png'
 import dragonTree from '../../../assets/Dragon Tree.png'
 
 const RecommendItems = ({ products = [] }) => {
+  const navigate = useNavigate()
   const defaultProducts = [
     {
       id: 1,
@@ -94,6 +96,7 @@ const RecommendItems = ({ products = [] }) => {
             return (
               <div
                 key={itemId}
+                onClick={() => navigate(`/product/${itemId}`)}
                 className="bg-white border border-[#E3E8EE] rounded-lg p-3 lg:p-4 flex flex-col justify-between hover:shadow-md transition-shadow duration-200 cursor-pointer select-none"
               >
                 {/* Product Image */}

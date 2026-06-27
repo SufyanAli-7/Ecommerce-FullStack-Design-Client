@@ -1,4 +1,5 @@
 import React from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Button } from 'antd'
 import softChairs from '../../../assets/Soft chairs.png'
 import tableLamp from '../../../assets/Table Lamp.png'
@@ -11,6 +12,7 @@ import dragonTree from '../../../assets/Dragon Tree.png'
 import bannerBg from '../../../assets/banner.jpg'
 
 const BlockItems = ({ products: dbProducts = [] }) => {
+  const navigate = useNavigate()
   const defaultProducts = [
     {
       id: 1,
@@ -108,6 +110,7 @@ const BlockItems = ({ products: dbProducts = [] }) => {
               return (
                 <div
                   key={item.id}
+                  onClick={() => navigate(`/product/${item.id}`)}
                   className={`relative col-span-1 p-5 bg-white flex flex-row justify-between min-h-31.75 hover:bg-neutral-50 transition-colors duration-150 cursor-pointer ${
                     hasRightBorder ? 'border-r border-[#E3E8EE]' : ''
                   } ${
@@ -156,7 +159,8 @@ const BlockItems = ({ products: dbProducts = [] }) => {
             {displayProducts.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col p-4 w-35 shrink-0 border-r border-[#E3E8EE] bg-white last:border-r-0 hover:bg-neutral-50 transition-colors"
+                onClick={() => navigate(`/product/${item.id}`)}
+                className="flex flex-col p-4 w-35 shrink-0 border-r border-[#E3E8EE] bg-white last:border-r-0 hover:bg-neutral-50 transition-colors cursor-pointer"
               >
                 {/* Product Image */}
                 <div className="h-28 flex items-center justify-center">
