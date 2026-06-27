@@ -22,6 +22,8 @@ const ProductListingPage = () => {
   const [appliedMaxPrice, setAppliedMaxPrice] = useState('')
   const [selectedCondition, setSelectedCondition] = useState('Any')
   const [selectedRatings, setSelectedRatings] = useState([])
+  const [selectedCategory, setSelectedCategory] = useState('All')
+  const [selectedFeatures, setSelectedFeatures] = useState([])
   const [verifiedOnly, setVerifiedOnly] = useState(false)
   const [sortBy, setSortBy] = useState('Featured')
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
@@ -30,7 +32,7 @@ const ProductListingPage = () => {
 
   useEffect(() => {
     setCurrentPage(1)
-  }, [selectedBrands, appliedMinPrice, appliedMaxPrice, selectedCondition, selectedRatings, verifiedOnly, sortBy])
+  }, [selectedCategory, selectedBrands, appliedMinPrice, appliedMaxPrice, selectedCondition, selectedRatings, selectedFeatures, verifiedOnly, sortBy])
 
   useEffect(() => {
     const backendUrl = import.meta.env.VITE_BACKEND_URL || ""
@@ -63,6 +65,15 @@ const ProductListingPage = () => {
     }
   }
 
+  // Handle feature checkbox toggle
+  const handleFeatureChange = (feature, checked) => {
+    if (checked) {
+      setSelectedFeatures([...selectedFeatures, feature])
+    } else {
+      setSelectedFeatures(selectedFeatures.filter((f) => f !== feature))
+    }
+  }
+
   // Apply price range filter
   const handleApplyPrice = (min, max) => {
     setAppliedMinPrice(min)
@@ -71,6 +82,7 @@ const ProductListingPage = () => {
 
   // Clear all filters
   const handleClearAll = () => {
+    setSelectedCategory('All')
     setSelectedBrands([])
     setMinPrice('')
     setMaxPrice('')
@@ -78,12 +90,23 @@ const ProductListingPage = () => {
     setAppliedMaxPrice('')
     setSelectedCondition('Any')
     setSelectedRatings([])
+    setSelectedFeatures([])
     setVerifiedOnly(false)
   }
 
   // Filtered and Sorted products list
   const filteredProducts = useMemo(() => {
     let result = [...products]
+
+    // Category filter
+    if (selectedCategory && selectedCategory !== 'All') {
+      result = result.filter((p) => {
+        if (selectedCategory === 'Clothes') {
+          return p.category && ['Clothes', 'Fashion'].some(c => p.category.toLowerCase().includes(c.toLowerCase()))
+        }
+        return p.category && p.category.toLowerCase().includes(selectedCategory.toLowerCase())
+      })
+    }
 
     // Brand filter
     if (selectedBrands.length > 0) {
@@ -108,6 +131,31 @@ const ProductListingPage = () => {
       result = result.filter((p) => selectedRatings.includes(p.rating))
     }
 
+    // Features filter
+    if (selectedFeatures.length > 0) {
+      result = result.filter((p) => {
+        const titleAndDesc = `${p.title} ${p.description}`.toLowerCase()
+        return selectedFeatures.every((feature) => {
+          if (feature === 'Metallic') {
+            return ['metal', 'metallic', 'steel', 'iron', 'gold', 'silver', 'brass'].some(kw => titleAndDesc.includes(kw))
+          }
+          if (feature === 'Plastic cover') {
+            return ['plastic', 'cover', 'upholstery', 'fabric', 'leather', 'cotton', 'polyester', 'upholstered'].some(kw => titleAndDesc.includes(kw))
+          }
+          if (feature === '8GB Ram') {
+            return ['8gb', '16gb', 'ram', 'gb', 'processor', 'core', 'i7'].some(kw => titleAndDesc.includes(kw))
+          }
+          if (feature === 'Super power') {
+            return ['power', 'battery', 'charge', 'fast', 'mah', 'electric', 'motor', 'watts'].some(kw => titleAndDesc.includes(kw))
+          }
+          if (feature === 'Large Memory') {
+            return ['memory', 'ssd', '512gb', 'storage', 'gb', 'slots'].some(kw => titleAndDesc.includes(kw))
+          }
+          return false
+        })
+      })
+    }
+
     // Verified only filter
     if (verifiedOnly) {
       result = result.filter((p) => p.verified)
@@ -123,7 +171,7 @@ const ProductListingPage = () => {
     }
 
     return result
-  }, [products, selectedBrands, appliedMinPrice, appliedMaxPrice, selectedCondition, selectedRatings, verifiedOnly, sortBy])
+  }, [products, selectedCategory, selectedBrands, appliedMinPrice, appliedMaxPrice, selectedCondition, selectedRatings, selectedFeatures, verifiedOnly, sortBy])
 
   const paginatedProducts = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize
@@ -133,17 +181,23 @@ const ProductListingPage = () => {
   // Collect active filters tags representation
   const activeTags = useMemo(() => {
     const tags = []
+    if (selectedCategory && selectedCategory !== 'All') {
+      tags.push({ type: 'category', label: `Category: ${selectedCategory}`, value: selectedCategory })
+    }
     selectedBrands.forEach((b) => tags.push({ type: 'brand', label: b, value: b }))
     if (appliedMinPrice !== '') tags.push({ type: 'minPrice', label: `Min: $${appliedMinPrice}`, value: 'min' })
     if (appliedMaxPrice !== '') tags.push({ type: 'maxPrice', label: `Max: $${appliedMaxPrice}`, value: 'max' })
     if (selectedCondition !== 'Any') tags.push({ type: 'condition', label: selectedCondition, value: selectedCondition })
     selectedRatings.forEach((r) => tags.push({ type: 'rating', label: `${r} stars`, value: r }))
+    selectedFeatures.forEach((f) => tags.push({ type: 'feature', label: f, value: f }))
     return tags
-  }, [selectedBrands, appliedMinPrice, appliedMaxPrice, selectedCondition, selectedRatings])
+  }, [selectedCategory, selectedBrands, appliedMinPrice, appliedMaxPrice, selectedCondition, selectedRatings, selectedFeatures])
 
   // Remove tag callback
   const handleRemoveTag = (tag) => {
-    if (tag.type === 'brand') {
+    if (tag.type === 'category') {
+      setSelectedCategory('All')
+    } else if (tag.type === 'brand') {
       setSelectedBrands(selectedBrands.filter((b) => b !== tag.value))
     } else if (tag.type === 'minPrice') {
       setMinPrice('')
@@ -155,6 +209,8 @@ const ProductListingPage = () => {
       setSelectedCondition('Any')
     } else if (tag.type === 'rating') {
       setSelectedRatings(selectedRatings.filter((r) => r !== tag.value))
+    } else if (tag.type === 'feature') {
+      setSelectedFeatures(selectedFeatures.filter((f) => f !== tag.value))
     }
   }
 
@@ -176,8 +232,8 @@ const ProductListingPage = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
               </svg>
             </button>
-            <h1 className="text-[18px] font-bold text-[#1C1C1C] leading-none">
-              Mobile accessory
+            <h1 className="text-[18px] font-bold text-[#1C1C1C] leading-none capitalize">
+              {selectedCategory === 'All' ? 'All Products' : selectedCategory}
             </h1>
           </div>
           <div className="flex items-center gap-5 text-[#1C1C1C]">
@@ -208,11 +264,12 @@ const ProductListingPage = () => {
 
         {/* Horizontal Category Scroll Pills */}
         <div className="flex flex-row overflow-x-auto gap-2.5 px-4 py-2 bg-white select-none scrollbar-none border-t border-[#DEE2E7]/60">
-          {['Tablets', 'Phones', 'Ipads', 'Ipod', 'Laptops', 'Watches'].map((pill, i) => (
+          {['All', 'Electronics', 'Clothes', 'Furniture', 'Sports', 'Kitchen', 'Accessories', 'Bags'].map((pill) => (
             <span
               key={pill}
+              onClick={() => setSelectedCategory(pill)}
               className={`px-4 py-1.5 rounded-lg text-[14px] font-semibold flex items-center justify-center shrink-0 border cursor-pointer ${
-                i === 0
+                selectedCategory === pill
                   ? 'text-[#0D6EFD] bg-[#E5F2FF] border-[#0D6EFD]/20'
                   : 'text-[#505050] bg-[#EFF2F4] border-transparent'
               }`}
@@ -260,6 +317,10 @@ const ProductListingPage = () => {
               onConditionChange={setSelectedCondition}
               selectedRatings={selectedRatings}
               onRatingChange={handleRatingChange}
+              selectedCategory={selectedCategory}
+              onCategoryChange={setSelectedCategory}
+              selectedFeatures={selectedFeatures}
+              onFeatureChange={handleFeatureChange}
             />
           </div>
 
@@ -411,6 +472,10 @@ const ProductListingPage = () => {
           onConditionChange={setSelectedCondition}
           selectedRatings={selectedRatings}
           onRatingChange={handleRatingChange}
+          selectedCategory={selectedCategory}
+          onCategoryChange={setSelectedCategory}
+          selectedFeatures={selectedFeatures}
+          onFeatureChange={handleFeatureChange}
         />
       </Drawer>
 

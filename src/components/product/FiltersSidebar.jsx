@@ -12,6 +12,10 @@ const FiltersSidebar = ({
   onConditionChange,
   selectedRatings = [],
   onRatingChange,
+  selectedCategory = 'All',
+  onCategoryChange,
+  selectedFeatures = [],
+  onFeatureChange,
 }) => {
 
   const handleApplyPrice = () => {
@@ -19,6 +23,8 @@ const FiltersSidebar = ({
       onApplyPrice(minPrice, maxPrice)
     }
   }
+
+  const categoriesList = ['All', 'Electronics', 'Clothes', 'Furniture', 'Sports', 'Kitchen', 'Accessories', 'Bags'];
 
   // Define panels for Collapse
   const collapseItems = [
@@ -28,11 +34,17 @@ const FiltersSidebar = ({
       className: '!border-t !border-b !border-solid !border-[#DEE2E7] !rounded-t-none',
       children: (
         <div className="flex flex-col gap-2.5 text-[15px] text-[#505050]">
-          <span className="cursor-pointer hover:text-[#0D6EFD] transition-colors">Mobile accessory</span>
-          <span className="cursor-pointer hover:text-[#0D6EFD] transition-colors">Electronics</span>
-          <span className="cursor-pointer hover:text-[#0D6EFD] transition-colors">Smartphones</span>
-          <span className="cursor-pointer hover:text-[#0D6EFD] transition-colors">Modern tech</span>
-          <span className="text-[#0D6EFD] font-medium cursor-pointer hover:underline mt-1">See all</span>
+          {categoriesList.map((cat) => (
+            <span
+              key={cat}
+              onClick={() => onCategoryChange && onCategoryChange(cat)}
+              className={`cursor-pointer hover:text-[#0D6EFD] transition-colors ${
+                selectedCategory === cat ? 'text-[#0D6EFD] font-semibold' : ''
+              }`}
+            >
+              {cat}
+            </span>
+          ))}
         </div>
       ),
     },
@@ -65,6 +77,8 @@ const FiltersSidebar = ({
           {['Metallic', 'Plastic cover', '8GB Ram', 'Super power', 'Large Memory'].map((feat) => (
             <Checkbox
               key={feat}
+              checked={selectedFeatures.includes(feat)}
+              onChange={(e) => onFeatureChange && onFeatureChange(feat, e.target.checked)}
               className="text-[15px] text-[#1C1C1C] font-normal"
             >
               {feat}
