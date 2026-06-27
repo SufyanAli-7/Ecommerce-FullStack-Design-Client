@@ -11,7 +11,7 @@ const ProductCardGrid = ({ product }) => {
 
   return (
     <div
-      onClick={() => navigate(`/product/${product.id}`)}
+      onClick={() => navigate(`/product/${product._id || product.id}`)}
       className="bg-white border border-[#E3E8EE] rounded-lg p-4 flex flex-col justify-between relative hover:shadow-md transition-all duration-200 cursor-pointer select-none font-sans min-h-77.5 w-full"
     >
       

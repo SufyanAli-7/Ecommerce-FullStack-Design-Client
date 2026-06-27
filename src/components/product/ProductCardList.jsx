@@ -11,7 +11,7 @@ const ProductCardList = ({ product }) => {
 
   return (
     <div
-      onClick={() => navigate(`/product/${product.id}`)}
+      onClick={() => navigate(`/product/${product._id || product.id}`)}
       className="bg-white border border-[#E3E8EE] rounded-lg p-3 lg:p-5 flex flex-row justify-between relative hover:shadow-md transition-all duration-200 cursor-pointer select-none font-sans gap-3 lg:gap-6 text-left w-full"
     >
       
@@ -94,7 +94,7 @@ const ProductCardList = ({ product }) => {
           onClick={(e) => {
             e.preventDefault()
             e.stopPropagation()
-            navigate(`/product/${product.id}`)
+            navigate(`/product/${product._id || product.id}`)
           }}
           className="text-[#0D6EFD] text-[15px] font-semibold hover:underline mt-4 block w-fit no-underline lg:block"
         >

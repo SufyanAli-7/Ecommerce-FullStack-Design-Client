@@ -258,7 +258,7 @@ const CartPage = () => {
                 
                 {/* Cart items loops */}
                 {cartItems.map((item) => (
-                  <div key={item.id} className="py-4 lg:py-5 flex flex-col lg:flex-row justify-between text-left gap-4 first:pt-0 last:pb-0">
+                  <div key={item._id || item.id} className="py-4 lg:py-5 flex flex-col lg:flex-row justify-between text-left gap-4 first:pt-0 last:pb-0">
                     
                     {/* Item photo and specs */}
                     <div className="flex flex-row gap-4 items-start flex-1 min-w-0 px-4 lg:px-0">
@@ -269,7 +269,7 @@ const CartPage = () => {
                       
                       {/* Title & text specifications */}
                       <div className="flex flex-col text-left min-w-0">
-                        <h3 className="text-[#1C1C1C] text-[14.5px] lg:text-[16px] font-semibold leading-snug line-clamp-2 hover:text-[#0D6EFD] cursor-pointer" onClick={() => navigate(`/product/${item.id}`)}>
+                        <h3 className="text-[#1C1C1C] text-[14.5px] lg:text-[16px] font-semibold leading-snug line-clamp-2 hover:text-[#0D6EFD] cursor-pointer" onClick={() => navigate(`/product/${item._id || item.id}`)}>
                           {item.title}
                         </h3>
                         <div className="flex flex-col lg:flex-row flex-wrap lg:items-center gap-x-2 gap-y-0.5 text-[13px] lg:text-[14px] text-[#8B96A5] mt-1">

@@ -16,7 +16,6 @@ const Frontend = () => {
                 <Route path="/" element={<Home />} />
                 <Route path="/products" element={<ProductListingPage />} />
                 <Route path="/product/:id" element={<ProductDetailPage />} />
-                <Route path="/product" element={<ProductDetailPage />} />
                 <Route path="/cart" element={<CartPage />} />
                 <Route path='*' element={<Page404 />} />
             </Routes>

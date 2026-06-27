@@ -1,27 +1,14 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { Breadcrumb, Rate, Button } from 'antd'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-
-// Import cloth images (1.jpg to 7.jpg)
-import cloth1 from '@/assets/1.jpg'
-import cloth2 from '@/assets/2.jpg'
-import cloth3 from '@/assets/3.jpg'
-import cloth4 from '@/assets/4.jpg'
-import cloth5 from '@/assets/5.jpg'
-import cloth6 from '@/assets/6.jpg'
-import cloth7 from '@/assets/7.jpg'
-
-// Import product assets for widgets
-import product1 from '@/assets/Product1.png'
-import product2 from '@/assets/Product2.png'
-import product3 from '@/assets/Product3.png'
-import product4 from '@/assets/Product4.png'
-import product5 from '@/assets/Product5.png'
-import softChairs from '@/assets/Soft chairs.png'
+import axios from 'axios'
 
 const ProductDetailPage = () => {
   const navigate = useNavigate()
   const { id } = useParams()
+  const [product, setProduct] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [allProducts, setAllProducts] = useState([])
   const [activeImgIndex, setActiveImgIndex] = useState(0)
   const [activeTab, setActiveTab] = useState('description')
   const [isFavorite, setIsFavorite] = useState(false)
@@ -33,45 +20,119 @@ const ProductDetailPage = () => {
     window.scrollTo(0, 0)
   }, [id])
 
-  // Local assets list for main clothing gallery
-  const clothingImages = [cloth1, cloth2, cloth3, cloth4, cloth5, cloth6, cloth7]
+  useEffect(() => {
+    const backendUrl = import.meta.env.VITE_BACKEND_URL || ""
+    setLoading(true)
+    axios.get(`${backendUrl}/api/products/${id}`)
+      .then(res => {
+        if (res.data.success) {
+          setProduct(res.data.product)
+        }
+      })
+      .catch(err => {
+        console.error("Error fetching product by ID:", err)
+      })
+      .finally(() => {
+        setLoading(false)
+      })
+  }, [id])
 
-  // Similar items list for mobile view
-  const similarProducts = [
-    { id: 1, title: 'T-shirts with multiple colors, for men', price: 10.30, image: cloth2 },
-    { id: 2, title: 'Summer cotton polo shirt gray classic', price: 12.95, image: cloth1 },
-    { id: 3, title: 'Men winter jacket bomber warm windproof', price: 34.00, image: cloth3 },
-    { id: 4, title: 'Men slim fit fashion shirt blue contrast', price: 15.50, image: cloth4 },
-    { id: 5, title: 'Formal blazers sets luxury suit jacket', price: 89.00, image: cloth5 },
-    { id: 6, title: 'Sports active t-shirt sweat absorbent', price: 9.99, image: cloth6 },
-  ]
+  useEffect(() => {
+    const backendUrl = import.meta.env.VITE_BACKEND_URL || ""
+    axios.get(`${backendUrl}/api/products`)
+      .then(res => {
+        if (res.data.success) {
+          setAllProducts(res.data.products)
+        }
+      })
+      .catch(err => {
+        console.error("Error fetching all products for suggestions:", err)
+      })
+  }, [])
 
-  // Related products list for desktop view
-  const relatedProducts = [
-    { id: 1, title: 'Xiaomi Redmi 8 Original', priceMin: 32.00, priceMax: 40.00, image: product1 },
-    { id: 2, title: 'Xiaomi Redmi 8 Original', priceMin: 32.00, priceMax: 40.00, image: product2 },
-    { id: 3, title: 'Xiaomi Redmi 8 Original', priceMin: 32.00, priceMax: 40.00, image: product3 },
-    { id: 4, title: 'Xiaomi Redmi 8 Original', priceMin: 32.00, priceMax: 40.00, image: product4 },
-    { id: 5, title: 'Xiaomi Redmi 8 Original', priceMin: 32.00, priceMax: 40.00, image: product5 },
-    { id: 6, title: 'Xiaomi Redmi 8 Original', priceMin: 32.00, priceMax: 40.00, image: softChairs },
-  ]
+  const images = useMemo(() => {
+    if (!product) return []
+    if (Array.isArray(product.image)) return product.image
+    if (typeof product.image === 'string') return [product.image]
+    return []
+  }, [product])
 
-  // You may like products sidebar list (desktop)
-  const sidebarSuggestions = [
-    { id: 1, title: 'Men Blazers Sets Elegant Formal', priceMin: 7.00, priceMax: 99.50, image: cloth5 },
-    { id: 2, title: 'Men Shirt Sleeve Polo Contrast', priceMin: 7.00, priceMax: 99.50, image: cloth4 },
-    { id: 3, title: 'Apple Watch Series Space Gray', priceMin: 7.00, priceMax: 99.50, image: product1 },
-    { id: 4, title: 'Basketball Crew Socks Long Stuff', priceMin: 7.00, priceMax: 99.50, image: product4 },
-    { id: 5, title: 'New Summer Men\'s castrol T-Shirts', priceMin: 7.00, priceMax: 99.50, image: cloth2 },
-  ]
+  const relatedProducts = useMemo(() => {
+    if (!product || allProducts.length === 0) return []
+    let filtered = allProducts.filter(p => p.category === product.category && p._id !== product._id)
+    if (filtered.length < 6) {
+      const other = allProducts.filter(p => p._id !== product._id)
+      const currentIds = new Set(filtered.map(x => x._id))
+      const extra = other.filter(x => !currentIds.has(x._id))
+      filtered = [...filtered, ...extra]
+    }
+    return filtered.slice(0, 6)
+  }, [product, allProducts])
+
+  const sidebarSuggestions = useMemo(() => {
+    if (!product || allProducts.length === 0) return []
+    let filtered = allProducts.filter(p => p._id !== product._id)
+    return filtered.slice(0, 5)
+  }, [product, allProducts])
+
+  const similarProducts = useMemo(() => {
+    if (!product || allProducts.length === 0) return []
+    let filtered = allProducts.filter(p => p.category === product.category && p._id !== product._id)
+    if (filtered.length < 6) {
+      const other = allProducts.filter(p => p._id !== product._id)
+      const currentIds = new Set(filtered.map(x => x._id))
+      const extra = other.filter(x => !currentIds.has(x._id))
+      filtered = [...filtered, ...extra]
+    }
+    return filtered.slice(0, 6)
+  }, [product, allProducts])
+
+  const bulletFeatures = useMemo(() => {
+    if (!product) return []
+    const list = []
+    if (product.brand) list.push(`Premium Brand: ${product.brand}`)
+    if (product.condition) list.push(`Quality Condition: ${product.condition}`)
+    if (product.stock) list.push(`Available Inventory: ${product.stock} items`)
+    if (product.verified) list.push(`Verified and Certified Manufacturer`)
+    list.push(`Secure checkout and international delivery options`)
+    return list
+  }, [product])
 
   // Carousel handlers for mobile view
   const handlePrevImage = () => {
-    setActiveImgIndex((prev) => (prev === 0 ? clothingImages.length - 1 : prev - 1))
+    setActiveImgIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1))
   }
 
   const handleNextImage = () => {
-    setActiveImgIndex((prev) => (prev === clothingImages.length - 1 ? 0 : prev + 1))
+    setActiveImgIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1))
+  }
+
+  if (loading) {
+    return (
+      <div className="w-full bg-[#F7FAFC] min-h-screen flex items-center justify-center font-sans">
+        <div className="flex flex-col items-center gap-4">
+          <div className="animate-spin rounded-full h-12 w-12 border-4 border-[#0D6EFD] border-t-transparent"></div>
+          <span className="text-[#505050] text-[16px] font-semibold">Loading product details...</span>
+        </div>
+      </div>
+    )
+  }
+
+  if (!product) {
+    return (
+      <div className="w-full bg-[#F7FAFC] min-h-screen flex items-center justify-center font-sans">
+        <div className="text-center p-8 bg-white border border-[#DEE2E7] rounded-lg shadow-sm">
+          <svg className="w-16 h-16 text-red-500 mx-auto mb-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <h2 className="text-[#1C1C1C] text-[18px] font-bold">Product Not Found</h2>
+          <p className="text-[#8B96A5] mt-1 mb-4">The product you are looking for does not exist or has been removed.</p>
+          <Button type="primary" onClick={() => navigate('/products')} className="bg-[#0D6EFD] border-none">
+            Back to Products
+          </Button>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -111,10 +172,10 @@ const ProductDetailPage = () => {
           <Breadcrumb
             items={[
               { title: <Link to="/">Home</Link> },
-              { title: <Link to="/products">Clothings</Link> },
-              { title: <span className="text-[#8B96A5]">Men's wear</span> },
-              { title: <span className="text-[#8B96A5]">Summer clothing</span> },
-            ]}
+              { title: <Link to="/products">Products</Link> },
+              product.category && { title: <span className="capitalize">{product.category}</span> },
+              { title: <span className="text-[#8B96A5]">{product.title}</span> },
+            ].filter(Boolean)}
             className="font-sans text-[14px]"
           />
         </div>
@@ -129,7 +190,7 @@ const ProductDetailPage = () => {
             {/* Main Preview Box */}
             <div className="w-full aspect-square lg:h-95 xl:h-95 bg-[#F7FAFC] lg:border border-[#DEE2E7] lg:rounded-lg flex items-center justify-center p-4 relative select-none">
               <img
-                src={clothingImages[activeImgIndex]}
+                src={images[activeImgIndex]}
                 alt="Product Preview"
                 className="max-h-[90%] max-w-[90%] object-contain"
               />
@@ -157,7 +218,7 @@ const ProductDetailPage = () => {
 
             {/* Desktop thumbnails list */}
             <div className="hidden lg:flex flex-row gap-2.5 mt-3 overflow-x-auto pb-1 select-none">
-              {clothingImages.map((img, i) => (
+              {images.map((img, i) => (
                 <div
                   key={i}
                   onClick={() => setActiveImgIndex(i)}
@@ -175,27 +236,37 @@ const ProductDetailPage = () => {
           {/* 2. Middle Information Column */}
           <div className="flex-1 px-4 lg:px-0 text-left">
             {/* Stock status tag */}
-            <div className="flex items-center gap-1.5 text-[#00B517] text-[15px] font-semibold">
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-              </svg>
-              <span>In stock</span>
+            <div className="flex items-center gap-1.5 text-[15px] font-semibold" style={{ color: (product.stock > 0) ? '#00B517' : '#FA8C16' }}>
+              {(product.stock > 0) ? (
+                <>
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                  </svg>
+                  <span>In stock ({product.stock} items)</span>
+                </>
+              ) : (
+                <>
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span>Out of stock</span>
+                </>
+              )}
             </div>
 
             {/* Product Title */}
             <h1 className="text-[#1C1C1C] text-[18px] lg:text-[22px] font-bold mt-1.5 leading-snug">
-              Mens Long Sleeve T-shirt Cotton Base Layer Slim Muscle
+              {product.title}
             </h1>
 
             {/* Rating and orders metrics summary */}
             <div className="flex items-center gap-x-2.5 gap-y-1.5 flex-wrap mt-2 text-[14px] text-[#8B96A5]">
               <div className="flex items-center gap-1">
-                {/* 4.5 Stars */}
                 <div className="flex gap-0.5">
                   {[1, 2, 3, 4, 5].map((stars) => (
                     <svg
                       key={stars}
-                      className={`w-4 h-4 ${stars <= 4 ? 'text-[#FF9017]' : 'text-[#DEE2E7]'}`}
+                      className={`w-4 h-4 ${stars <= Math.round(product.rating || 4.5) ? 'text-[#FF9017]' : 'text-[#DEE2E7]'}`}
                       fill="currentColor"
                       viewBox="0 0 20 20"
                     >
@@ -203,7 +274,7 @@ const ProductDetailPage = () => {
                     </svg>
                   ))}
                 </div>
-                <span className="text-[#FF9017] font-semibold ml-0.5">9.3</span>
+                <span className="text-[#FF9017] font-semibold ml-0.5">{product.rating || 4.5}</span>
               </div>
               <span>•</span>
               <div className="flex items-center gap-1.5">
@@ -221,19 +292,15 @@ const ProductDetailPage = () => {
               </div>
             </div>
 
-            {/* Price bracket tiers */}
-            <div className="w-full bg-[#FFF0DF] border-y border-[#FFD5A4]/40 mt-3 p-3 lg:p-4 grid grid-cols-3 divide-x divide-[#FFD5A4]/60">
+            {/* Price section */}
+            <div className="w-full bg-[#FFF0DF] border-y border-[#FFD5A4]/40 mt-3 p-3 lg:p-4 flex flex-row items-center justify-start gap-6">
               <div className="flex flex-col text-left pr-4">
-                <span className="text-[#FF9017] text-[18px] lg:text-[20px] font-bold leading-none">$98.00</span>
-                <span className="text-[#505050] text-[13px] font-normal mt-1 leading-none">50-100 pcs</span>
+                <span className="text-[#FF9017] text-[24px] lg:text-[28px] font-bold leading-none">${product.price?.toFixed(2)}</span>
+                <span className="text-[#505050] text-[13px] font-normal mt-1.5 leading-none">Price incl. VAT</span>
               </div>
-              <div className="flex flex-col text-left px-4">
-                <span className="text-[#1C1C1C] text-[18px] lg:text-[20px] font-semibold leading-none">$90.00</span>
-                <span className="text-[#505050] text-[13px] font-normal mt-1 leading-none">100-700 pcs</span>
-              </div>
-              <div className="flex flex-col text-left pl-4">
-                <span className="text-[#1C1C1C] text-[18px] lg:text-[20px] font-semibold leading-none">$78.00</span>
-                <span className="text-[#505050] text-[13px] font-normal mt-1 leading-none">700+ pcs</span>
+              <div className="border-l border-[#FFD5A4]/60 h-10 pl-6 flex flex-col justify-center text-left">
+                <span className="text-[#1C1C1C] text-[15px] font-semibold leading-tight">Fast shipping available</span>
+                <span className="text-[#8B96A5] text-[13px] font-normal mt-0.5 leading-none">Delivered within 3-5 days</span>
               </div>
             </div>
 
@@ -261,49 +328,44 @@ const ProductDetailPage = () => {
             <div className="mt-4.5 flex flex-col gap-2.5 text-[15px]">
               <div className="grid grid-cols-3 max-w-112.5">
                 <span className="text-[#8B96A5] font-normal">Price:</span>
-                <span className="col-span-2 text-[#505050] font-normal">Negotiable</span>
+                <span className="col-span-2 text-[#505050] font-normal">${product.price?.toFixed(2)}</span>
               </div>
               <hr className="border-[#DEE2E7]/40 w-full" />
               <div className="grid grid-cols-3 max-w-112.5">
                 <span className="text-[#8B96A5] font-normal">Type:</span>
-                <span className="col-span-2 text-[#505050] font-normal">Classic shirts</span>
+                <span className="col-span-2 text-[#505050] font-normal capitalize">{product.category || 'General'}</span>
               </div>
               <hr className="border-[#DEE2E7]/40 w-full" />
               <div className="grid grid-cols-3 max-w-112.5">
-                <span className="text-[#8B96A5] font-normal">Material:</span>
-                <span className="col-span-2 text-[#505050] font-normal">Cotton, polyester</span>
+                <span className="text-[#8B96A5] font-normal">Brand:</span>
+                <span className="col-span-2 text-[#505050] font-normal capitalize">{product.brand || 'No brand'}</span>
               </div>
               <hr className="border-[#DEE2E7]/40 w-full" />
               <div className="grid grid-cols-3 max-w-112.5">
-                <span className="text-[#8B96A5] font-normal">Design:</span>
-                <span className="col-span-2 text-[#505050] font-normal">Modern nice</span>
+                <span className="text-[#8B96A5] font-normal">Condition:</span>
+                <span className="col-span-2 text-[#505050] font-normal capitalize">{product.condition || 'Any'}</span>
               </div>
               <hr className="border-[#DEE2E7]/40 w-full lg:hidden" />
 
               {/* Mobile-only item num */}
               <div className="lg:hidden grid grid-cols-3 max-w-112.5">
-                <span className="text-[#8B96A5] font-normal">Item num:</span>
-                <span className="col-span-2 text-[#505050] font-normal">23421</span>
+                <span className="text-[#8B96A5] font-normal">Stock status:</span>
+                <span className="col-span-2 text-[#505050] font-normal">{(product.stock > 0) ? `${product.stock} items` : 'Out of stock'}</span>
               </div>
               <hr className="border-[#DEE2E7]/60 w-full" />
 
               {/* Customization properties (desktop only) */}
               <div className="hidden lg:flex flex-col gap-2.5">
                 <div className="grid grid-cols-3 max-w-112.5">
-                  <span className="text-[#8B96A5] font-normal">Customization:</span>
+                  <span className="text-[#8B96A5] font-normal">Verified:</span>
                   <span className="col-span-2 text-[#505050] font-normal leading-tight">
-                    Customized logo and design custom packages
+                    {product.verified ? 'Verified Manufacturer' : 'Standard Supplier'}
                   </span>
                 </div>
                 <hr className="border-[#DEE2E7]/40 w-full" />
                 <div className="grid grid-cols-3 max-w-112.5">
-                  <span className="text-[#8B96A5] font-normal">Protection:</span>
-                  <span className="col-span-2 text-[#505050] font-normal">Refund Policy</span>
-                </div>
-                <hr className="border-[#DEE2E7]/40 w-full" />
-                <div className="grid grid-cols-3 max-w-112.5">
-                  <span className="text-[#8B96A5] font-normal">Warranty:</span>
-                  <span className="col-span-2 text-[#505050] font-normal">2 years full warranty</span>
+                  <span className="text-[#8B96A5] font-normal">Stock availability:</span>
+                  <span className="col-span-2 text-[#505050] font-normal">{product.stock || 0} pieces available</span>
                 </div>
               </div>
             </div>
@@ -311,14 +373,16 @@ const ProductDetailPage = () => {
             {/* Mobile description paragraph */}
             <div className="lg:hidden mt-4 text-[14px] leading-relaxed text-[#505050]">
               <p className={readMore ? '' : 'line-clamp-3'}>
-                Info about edu item is an ideal companion for anyone engaged in learning. The drone provides precise and easy to control flight. Captures high quality photos and recordings. Features full telemetry values feedback. Perfect for professional study and projects.
+                {product.description}
               </p>
-              <button
-                onClick={() => setReadMore(!readMore)}
-                className="text-[#0D6EFD] font-semibold mt-1 bg-transparent border-none cursor-pointer"
-              >
-                {readMore ? 'Read less' : 'Read more'}
-              </button>
+              {product.description && product.description.length > 150 && (
+                <button
+                  onClick={() => setReadMore(!readMore)}
+                  className="text-[#0D6EFD] font-semibold mt-1 bg-transparent border-none cursor-pointer"
+                >
+                  {readMore ? 'Read less' : 'Read more'}
+                </button>
+              )}
             </div>
           </div>
 
@@ -472,41 +536,36 @@ const ProductDetailPage = () => {
               {activeTab === 'description' && (
                 <div className="flex flex-col gap-5 text-[#505050] text-[15px] leading-relaxed">
                   <p>
-                    Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+                    {product.description}
                   </p>
 
                   {/* Specifications Table (Figma matches) */}
                   <div className="w-full max-w-135 border border-[#E2E8F0] rounded-md overflow-hidden bg-white mt-2 select-none">
                     <div className="grid grid-cols-2 border-b border-[#E2E8F0] h-9">
-                      <div className="bg-[#EFF2F4] text-[#505050] font-normal flex items-center px-4.5 border-r border-[#E2E8F0] text-[14px]">Model</div>
-                      <div className="flex items-center px-4.5 text-[14px]">#8786867</div>
+                      <div className="bg-[#EFF2F4] text-[#505050] font-normal flex items-center px-4.5 border-r border-[#E2E8F0] text-[14px]">Model ID</div>
+                      <div className="flex items-center px-4.5 text-[14px] text-xs">#{product._id}</div>
                     </div>
                     <div className="grid grid-cols-2 border-b border-[#E2E8F0] h-9">
-                      <div className="bg-[#EFF2F4] text-[#505050] font-normal flex items-center px-4.5 border-r border-[#E2E8F0] text-[14px]">Style</div>
-                      <div className="flex items-center px-4.5 text-[14px]">Classic style</div>
+                      <div className="bg-[#EFF2F4] text-[#505050] font-normal flex items-center px-4.5 border-r border-[#E2E8F0] text-[14px]">Condition</div>
+                      <div className="flex items-center px-4.5 text-[14px] capitalize">{product.condition || 'Any'}</div>
                     </div>
                     <div className="grid grid-cols-2 border-b border-[#E2E8F0] h-9">
-                      <div className="bg-[#EFF2F4] text-[#505050] font-normal flex items-center px-4.5 border-r border-[#E2E8F0] text-[14px]">Certificate</div>
-                      <div className="flex items-center px-4.5 text-[14px]">ISO-898921212</div>
+                      <div className="bg-[#EFF2F4] text-[#505050] font-normal flex items-center px-4.5 border-r border-[#E2E8F0] text-[14px]">Category</div>
+                      <div className="flex items-center px-4.5 text-[14px] capitalize">{product.category || 'General'}</div>
                     </div>
                     <div className="grid grid-cols-2 border-b border-[#E2E8F0] h-9">
-                      <div className="bg-[#EFF2F4] text-[#505050] font-normal flex items-center px-4.5 border-r border-[#E2E8F0] text-[14px]">Size</div>
-                      <div className="flex items-center px-4.5 text-[14px]">34mm x 450mm x 19mm</div>
+                      <div className="bg-[#EFF2F4] text-[#505050] font-normal flex items-center px-4.5 border-r border-[#E2E8F0] text-[14px]">Brand</div>
+                      <div className="flex items-center px-4.5 text-[14px] capitalize">{product.brand || 'No brand'}</div>
                     </div>
                     <div className="grid grid-cols-2 h-9">
-                      <div className="bg-[#EFF2F4] text-[#505050] font-normal flex items-center px-4.5 border-r border-[#E2E8F0] text-[14px]">Memory</div>
-                      <div className="flex items-center px-4.5 text-[14px]">360GB RAM</div>
+                      <div className="bg-[#EFF2F4] text-[#505050] font-normal flex items-center px-4.5 border-r border-[#E2E8F0] text-[14px]">Inventory Stock</div>
+                      <div className="flex items-center px-4.5 text-[14px]">{product.stock || 0} units available</div>
                     </div>
                   </div>
 
                   {/* Bullet list checklist */}
                   <div className="flex flex-col gap-2 mt-2.5 text-[15px] text-[#505050]">
-                    {[
-                      'Some great feature name here',
-                      'Lorem ipsum dolor sit amet, consectetur',
-                      'Duis aute irure dolor in reprehenderit',
-                      'Some great feature name here',
-                    ].map((feature, idx) => (
+                    {bulletFeatures.map((feature, idx) => (
                       <div key={idx} className="flex items-center gap-2.5">
                         <svg className="w-5 h-5 text-[#8B96A5]" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
@@ -523,8 +582,8 @@ const ProductDetailPage = () => {
                   <p className="font-semibold text-[#1C1C1C]">Customer Reviews (32)</p>
                   <div className="flex items-center gap-3.5 mt-3 select-none">
                     <div className="flex flex-col bg-[#F7FAFC] p-4 rounded-lg items-center border border-[#DEE2E7]/60 w-32">
-                      <span className="text-[28px] font-bold text-[#1C1C1C]">4.5</span>
-                      <Rate disabled defaultValue={4.5} allowHalf className="text-[#FF9017] text-[13px] mt-1" />
+                      <span className="text-[28px] font-bold text-[#1C1C1C]">{product.rating || 4.5}</span>
+                      <Rate disabled defaultValue={product.rating || 4.5} allowHalf className="text-[#FF9017] text-[13px] mt-1" />
                       <span className="text-[12px] text-[#8B96A5] mt-1">out of 5 stars</span>
                     </div>
                     <div className="flex-1 flex flex-col gap-1.5 max-w-[320px]">
@@ -558,9 +617,9 @@ const ProductDetailPage = () => {
 
               {activeTab === 'about' && (
                 <div className="text-[#505050] text-[15px] leading-relaxed flex flex-col gap-3">
-                  <p className="font-semibold text-[#1C1C1C]">About Guanjoi Trading LLC</p>
-                  <p>Guanjoi Trading LLC is an established global wholesaling enterprise specialized in consumer textile accessories, sports equipment, and custom printing packaging.</p>
-                  <p>Operating for over 8 years with certifications, Guanjoi works with international ocean logistics to supply high-demand products at low minimum order quantities.</p>
+                  <p className="font-semibold text-[#1C1C1C]">About Supplier</p>
+                  <p>Our verified partner wholesale enterprise specializes in consumer accessories, premium components, and custom packaging solutions.</p>
+                  <p>Operating with certified standards, they provide secure international logistics to supply high-demand products at competitive rates.</p>
                 </div>
               )}
             </div>
@@ -571,7 +630,7 @@ const ProductDetailPage = () => {
             <h3 className="text-[#1C1C1C] text-[16px] font-bold mb-4">You may like</h3>
             <div className="flex flex-col gap-4">
               {sidebarSuggestions.map((item) => (
-                <div key={item.id} className="flex flex-row gap-3 cursor-pointer select-none group" onClick={() => navigate(`/product/${item.id}`)}>
+                <div key={item._id} className="flex flex-row gap-3 cursor-pointer select-none group" onClick={() => navigate(`/product/${item._id}`)}>
                   <div className="w-18 h-18 bg-[#FAFAFA] border border-[#DEE2E7]/40 rounded-md p-1 flex items-center justify-center shrink-0">
                     <img src={item.image} alt={item.title} className="max-h-[95%] max-w-[95%] object-contain" />
                   </div>
@@ -580,7 +639,7 @@ const ProductDetailPage = () => {
                       {item.title}
                     </span>
                     <span className="text-[#8B96A5] text-[13px] font-normal mt-1.5 leading-none">
-                      ${item.priceMin.toFixed(2)} - ${item.priceMax.toFixed(2)}
+                      ${item.price?.toFixed(2)}
                     </span>
                   </div>
                 </div>
@@ -601,22 +660,22 @@ const ProductDetailPage = () => {
           <div className="hidden md:grid grid-cols-3 lg:grid-cols-6 gap-4 w-full">
             {relatedProducts.map((item) => (
               <div
-                key={item.id}
+                key={item._id}
                 className="flex flex-col cursor-pointer select-none p-2 border border-transparent hover:border-[#DEE2E7] hover:shadow-xs rounded-lg transition-all"
                 onClick={() => {
-                  setActiveImgIndex(0)
+                  navigate(`/product/${item._id}`)
                   window.scrollTo({ top: 0, behavior: 'smooth' })
                 }}
               >
-                <div className="aspect-square bg-[#F7FAFC] border border-[#DEE2E7]/40 rounded-lg p-2.5 flex items-center justify-center mb-3">
-                  <img src={item.image} alt={item.title} className="max-h-[95%] max-w-[95%] object-contain" />
+                <div className="w-full h-32 sm:h-36 lg:h-40 xl:h-44 bg-[#F7FAFC] border border-[#DEE2E7]/40 rounded-lg p-2.5 flex items-center justify-center mb-3 overflow-hidden select-none">
+                  <img src={item.image} alt={item.title} className="max-h-[90%] max-w-[90%] object-contain" />
                 </div>
                 <div className="flex flex-col text-left">
                   <span className="text-[#505050] text-[14px] font-medium leading-snug line-clamp-2 h-10 overflow-hidden">
                     {item.title}
                   </span>
-                  <span className="text-[#8B96A5] text-[13px] font-normal mt-1.5 leading-none">
-                    ${item.priceMin.toFixed(2)} - ${item.priceMax.toFixed(2)}
+                  <span className="text-[#FF9017] text-[13px] font-semibold mt-1.5 leading-none">
+                    ${item.price?.toFixed(2)}
                   </span>
                 </div>
               </div>
@@ -627,10 +686,10 @@ const ProductDetailPage = () => {
           <div className="md:hidden flex flex-row overflow-x-auto gap-3.5 select-none scrollbar-none pb-2">
             {relatedProducts.map((item) => (
               <div
-                key={item.id}
+                key={item._id}
                 className="flex flex-col shrink-0 w-32 cursor-pointer select-none"
                 onClick={() => {
-                  setActiveImgIndex(0)
+                  navigate(`/product/${item._id}`)
                   window.scrollTo({ top: 0, behavior: 'smooth' })
                 }}
               >
@@ -641,8 +700,8 @@ const ProductDetailPage = () => {
                   <span className="text-[#505050] text-[13px] font-medium leading-snug line-clamp-2 h-9 overflow-hidden">
                     {item.title}
                   </span>
-                  <span className="text-[#8B96A5] text-[12px] font-normal mt-1 leading-none">
-                    ${item.priceMin.toFixed(2)} - ${item.priceMax.toFixed(2)}
+                  <span className="text-[#FF9017] text-[12px] font-semibold mt-1 leading-none">
+                    ${item.price?.toFixed(2)}
                   </span>
                 </div>
               </div>
@@ -658,9 +717,9 @@ const ProductDetailPage = () => {
           <div className="grid grid-cols-2 gap-3 px-4">
             {similarProducts.map((item) => (
               <div
-                key={item.id}
+                key={item._id}
                 onClick={() => {
-                  setActiveImgIndex(0)
+                  navigate(`/product/${item._id}`)
                   window.scrollTo({ top: 0, behavior: 'smooth' })
                 }}
                 className="border border-[#E3E8EE] rounded-lg p-3 flex flex-col justify-between hover:shadow-xs text-left bg-white cursor-pointer select-none"
@@ -669,7 +728,7 @@ const ProductDetailPage = () => {
                   <img src={item.image} alt={item.title} className="max-h-full max-w-full object-contain" />
                 </div>
                 <div className="flex flex-col text-left">
-                  <span className="text-[#1C1C1C] text-[14.5px] font-semibold">${item.price.toFixed(2)}</span>
+                  <span className="text-[#1C1C1C] text-[14.5px] font-semibold">${item.price?.toFixed(2)}</span>
                   <span className="text-[#8B96A5] text-[12px] font-normal leading-tight mt-1 line-clamp-2 h-8 overflow-hidden">
                     {item.title}
                   </span>
