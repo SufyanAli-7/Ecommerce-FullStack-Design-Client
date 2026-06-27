@@ -174,7 +174,10 @@ const Topbar = () => {
       {/* 1. Desktop Topbar View (lg screens and above) */}
       <div className="hidden lg:flex max-w-360 mx-auto px-4 md:px-8 xl:px-32.5 h-auto lg:h-21.5 py-4 lg:py-0 items-center justify-between gap-4">
         {/* Brand Logo */}
-        <div className="flex items-center gap-2.5 cursor-pointer select-none">
+        <div 
+          onClick={() => navigate('/')} 
+          className="flex items-center gap-2.5 cursor-pointer select-none"
+        >
           <div className="w-10 h-10 bg-[#0D6EFD] rounded-lg flex items-center justify-center shadow-sm">
             <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
@@ -277,7 +280,10 @@ const Topbar = () => {
             </button>
 
             {/* Mobile Logo */}
-            <div className="flex items-center gap-2 cursor-pointer select-none">
+            <div 
+              onClick={() => navigate('/')} 
+              className="flex items-center gap-2 cursor-pointer select-none"
+            >
               <div className="w-8 h-8 bg-[#0D6EFD] rounded-md flex items-center justify-center shadow-xs">
                 <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
