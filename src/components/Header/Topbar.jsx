@@ -113,6 +113,13 @@ const Topbar = () => {
   const navigate = useNavigate();
   const { isAuth, user, handleLogout } = useAuth();
   const [cartCount, setCartCount] = useState(0);
+  const [searchText, setSearchText] = useState('');
+  const [searchCategory, setSearchCategory] = useState('all');
+
+  const handleSearchSubmit = (e) => {
+    if (e) e.preventDefault();
+    navigate(`/products?search=${encodeURIComponent(searchText)}&category=${encodeURIComponent(searchCategory)}`);
+  };
 
   React.useEffect(() => {
     const updateCount = () => {
@@ -211,14 +218,17 @@ const Topbar = () => {
         </div>
 
         {/* Middle Section: Search Form */}
-        <div className="w-full lg:max-w-166.25 h-10 border-2 border-[#0D6EFD] rounded-md overflow-hidden flex items-center bg-white focus-within:ring-2 focus-within:ring-blue-100 transition-all duration-200">
+        <form onSubmit={handleSearchSubmit} className="w-full lg:max-w-166.25 h-10 border-2 border-[#0D6EFD] rounded-md overflow-hidden flex items-center bg-white focus-within:ring-2 focus-within:ring-blue-100 transition-all duration-200">
           <Input
             placeholder="Search"
             variant="borderless"
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
             className="grow h-full px-3 text-sm placeholder-slate-400 focus:outline-none focus:ring-0"
           />
           <Select
-            defaultValue="all"
+            value={searchCategory}
+            onChange={(val) => setSearchCategory(val)}
             variant="borderless"
             className="w-36.25 h-full border-l border-[#0D6EFD] rounded-none flex items-center select-none"
             style={{ height: '100%', borderLeft: '1.5px solid #0D6EFD', borderRadius: '0' }}
@@ -231,6 +241,7 @@ const Topbar = () => {
             ]}
           />
           <Button
+            htmlType="submit"
             type="primary"
             className="h-full px-6 border-none bg-linear-to-b from-[#127FFF] to-[#0067FF] hover:brightness-105 active:brightness-95 font-medium text-sm rounded-r-[5px] rounded-l-none flex items-center justify-center cursor-pointer shadow-none transition-all duration-150"
             style={{
@@ -242,7 +253,7 @@ const Topbar = () => {
           >
             Search
           </Button>
-        </div>
+        </form>
 
         {/* Right Section: Actions Group */}
         <div className="hidden lg:flex items-center gap-7">
@@ -367,16 +378,18 @@ const Topbar = () => {
         </div>
 
         {/* Row 2: Search Input Field (Full Width) */}
-        <div className="w-full h-10 px-3 bg-[#F7FAFC] border border-[#DEE2E7] rounded-md flex items-center gap-2">
+        <form onSubmit={handleSearchSubmit} className="w-full h-10 px-3 bg-[#F7FAFC] border border-[#DEE2E7] rounded-md flex items-center gap-2">
           <svg className="w-5 h-5 text-[#8B96A5] shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
           <input
             type="text"
             placeholder="Search"
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
             className="w-full bg-transparent border-none outline-none text-sm text-[#1C1C1C] placeholder-[#8B96A5] py-2 focus:ring-0 focus:outline-none"
           />
-        </div>
+        </form>
 
         {/* Row 3: Horizontal Category Tags */}
         <div className="flex items-center gap-2.5 overflow-x-auto whitespace-nowrap [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden py-1">

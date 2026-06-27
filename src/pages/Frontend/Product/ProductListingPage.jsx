@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react'
 import { Drawer, Breadcrumb, Button } from 'antd'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import axios from 'axios'
 import FiltersSidebar from '@/components/product/FiltersSidebar'
 import ProductToolbar from '@/components/product/ProductToolbar'
@@ -13,6 +13,10 @@ import softChairs from '@/assets/Soft chairs.png'
 
 const ProductListingPage = () => {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const searchQuery = searchParams.get('search') || ''
+  const searchCategory = searchParams.get('category') || ''
+
   const [products, setProducts] = useState([])
   const [viewMode, setViewMode] = useState('list')
   const [selectedBrands, setSelectedBrands] = useState([])
@@ -30,6 +34,23 @@ const ProductListingPage = () => {
   const [currentPage, setCurrentPage] = useState(1)
   const pageSize = 12
   const [cartCount, setCartCount] = useState(0)
+
+  const [searchVal, setSearchVal] = useState(searchQuery)
+
+  useEffect(() => {
+    setSearchVal(searchQuery)
+  }, [searchQuery])
+
+  const handleMobileSearch = (e) => {
+    e.preventDefault()
+    const newParams = new URLSearchParams(searchParams)
+    if (searchVal) {
+      newParams.set('search', searchVal)
+    } else {
+      newParams.delete('search')
+    }
+    setSearchParams(newParams)
+  }
 
   useEffect(() => {
     const updateCount = () => {
@@ -118,6 +139,36 @@ const ProductListingPage = () => {
   const filteredProducts = useMemo(() => {
     let result = [...products]
 
+    // Search query filter (from URL parameter)
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase()
+      result = result.filter((p) => 
+        (p.title && p.title.toLowerCase().includes(q)) || 
+        (p.description && p.description.toLowerCase().includes(q)) ||
+        (p.category && p.category.toLowerCase().includes(q))
+      )
+    }
+
+    // Search category filter (from URL parameter)
+    if (searchCategory && searchCategory !== 'all') {
+      const cat = searchCategory.toLowerCase()
+      result = result.filter((p) => {
+        if (cat === 'clothes') {
+          return p.category && ['clothes', 'fashion'].some(c => p.category.toLowerCase().includes(c.toLowerCase()))
+        }
+        if (cat === 'electronics') {
+          return p.category && ['electronics', 'appliances', 'gadgets'].some(c => p.category.toLowerCase().includes(c.toLowerCase()))
+        }
+        if (cat === 'home') {
+          return p.category && ['home', 'outdoor', 'furniture', 'kitchen'].some(c => p.category.toLowerCase().includes(c.toLowerCase()))
+        }
+        if (cat === 'sports') {
+          return p.category && ['sports', 'outdoors', 'fitness'].some(c => p.category.toLowerCase().includes(c.toLowerCase()))
+        }
+        return p.category && p.category.toLowerCase().includes(cat)
+      })
+    }
+
     // Category filter
     if (selectedCategory && selectedCategory !== 'All') {
       result = result.filter((p) => {
@@ -200,7 +251,7 @@ const ProductListingPage = () => {
     }
 
     return result
-  }, [products, selectedCategory, selectedBrands, appliedMinPrice, appliedMaxPrice, selectedCondition, selectedRatings, selectedFeatures, verifiedOnly, sortBy])
+  }, [products, selectedCategory, selectedBrands, appliedMinPrice, appliedMaxPrice, selectedCondition, selectedRatings, selectedFeatures, verifiedOnly, sortBy, searchQuery, searchCategory])
 
   const paginatedProducts = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize
@@ -210,6 +261,12 @@ const ProductListingPage = () => {
   // Collect active filters tags representation
   const activeTags = useMemo(() => {
     const tags = []
+    if (searchQuery) {
+      tags.push({ type: 'search', label: `Search: "${searchQuery}"`, value: 'search' })
+    }
+    if (searchCategory && searchCategory !== 'all') {
+      tags.push({ type: 'searchCategory', label: `Category: ${searchCategory}`, value: 'searchCategory' })
+    }
     if (selectedCategory && selectedCategory !== 'All') {
       tags.push({ type: 'category', label: `Category: ${selectedCategory}`, value: selectedCategory })
     }
@@ -220,11 +277,19 @@ const ProductListingPage = () => {
     selectedRatings.forEach((r) => tags.push({ type: 'rating', label: `${r} stars`, value: r }))
     selectedFeatures.forEach((f) => tags.push({ type: 'feature', label: f, value: f }))
     return tags
-  }, [selectedCategory, selectedBrands, appliedMinPrice, appliedMaxPrice, selectedCondition, selectedRatings, selectedFeatures])
+  }, [selectedCategory, selectedBrands, appliedMinPrice, appliedMaxPrice, selectedCondition, selectedRatings, selectedFeatures, searchQuery, searchCategory])
 
   // Remove tag callback
   const handleRemoveTag = (tag) => {
-    if (tag.type === 'category') {
+    if (tag.type === 'search') {
+      const newParams = new URLSearchParams(searchParams)
+      newParams.delete('search')
+      setSearchParams(newParams)
+    } else if (tag.type === 'searchCategory') {
+      const newParams = new URLSearchParams(searchParams)
+      newParams.delete('category')
+      setSearchParams(newParams)
+    } else if (tag.type === 'category') {
       setSelectedCategory('All')
     } else if (tag.type === 'brand') {
       setSelectedBrands(selectedBrands.filter((b) => b !== tag.value))
@@ -294,7 +359,7 @@ const ProductListingPage = () => {
         </div>
 
         {/* Search Bar Input Row */}
-        <div className="px-4 pb-3">
+        <form onSubmit={handleMobileSearch} className="px-4 pb-3 w-full">
           <div className="relative flex items-center">
             <svg className="w-5 h-5 text-[#8B96A5] absolute left-3" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -302,10 +367,12 @@ const ProductListingPage = () => {
             <input
               type="text"
               placeholder="Search"
+              value={searchVal}
+              onChange={(e) => setSearchVal(e.target.value)}
               className="w-full bg-[#F7FAFC] border border-[#DEE2E7] rounded-lg pl-10 pr-4 py-2 font-sans text-[15px] focus:outline-none focus:border-[#0D6EFD]"
             />
           </div>
-        </div>
+        </form>
 
         {/* Horizontal Category Scroll Pills */}
         <div className="flex flex-row overflow-x-auto gap-2.5 px-4 py-2 bg-white select-none scrollbar-none border-t border-[#DEE2E7]/60">
