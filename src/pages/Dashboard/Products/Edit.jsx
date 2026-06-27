@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Card, Form, Input, Button, InputNumber, Select, Switch, Upload, Typography, Space, Spin } from 'antd';
+import { Card, Form, Input, Button, InputNumber, Select, Switch, Upload, Typography, Space, Spin, Image } from 'antd';
 import { UploadOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
@@ -249,7 +249,15 @@ const Edit = () => {
               <div className="flex items-center gap-4">
                 {existingImage && (
                   <div className="w-12 h-12 rounded-lg overflow-hidden border border-[#DEE2E7] bg-white flex items-center justify-center shrink-0">
-                    <img src={existingImage} alt="current" className="w-full h-full object-contain" />
+                    <Image
+                      src={existingImage}
+                      alt="current"
+                      width={48}
+                      height={48}
+                      className="object-contain"
+                      fallback="https://placehold.co/100x100?text=No+Image"
+                      preview={true}
+                    />
                   </div>
                 )}
                 <Upload {...uploadProps}>

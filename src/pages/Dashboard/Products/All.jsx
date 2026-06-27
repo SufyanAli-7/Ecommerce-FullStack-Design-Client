@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Table, Button, Space, Popconfirm, Tag, Card, Typography, Spin } from 'antd';
+import { Table, Button, Space, Popconfirm, Tag, Card, Typography, Spin, Image } from 'antd';
 import { EditOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -61,11 +61,14 @@ const All = () => {
       width: 80,
       render: (text) => (
         <div className="w-12 h-12 rounded-lg overflow-hidden border border-[#DEE2E7] bg-white flex items-center justify-center">
-          <img 
-            src={text} 
-            alt="product" 
-            className="w-full h-full object-contain"
-            onError={(e) => { e.target.src = 'https://placehold.co/100x100?text=No+Image'; }}
+          <Image
+            src={text}
+            alt="product"
+            width={48}
+            height={48}
+            className="object-contain"
+            fallback="https://placehold.co/100x100?text=No+Image"
+            preview={true}
           />
         </div>
       )
@@ -145,6 +148,53 @@ const All = () => {
     }
   ];
 
+  const expandedRowRender = (record) => {
+    return (
+      <div className="p-5 bg-[#F7FAFC] rounded-xl border border-[#DEE2E7] flex flex-col gap-4 select-none">
+        {/* Description Paragraph */}
+        <div className="flex flex-col gap-1.5">
+          <span className="block text-xs font-bold text-[#8B96A5] uppercase tracking-wider">Description</span>
+          <p className="text-[14px] text-[#505050] leading-relaxed font-medium m-0 max-w-3xl whitespace-pre-line">
+            {record.description || 'No description provided.'}
+          </p>
+        </div>
+
+        {/* Divider */}
+        <div className="h-px bg-[#DEE2E7] w-full" />
+
+        {/* Details Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <span className="text-xs font-bold text-[#8B96A5] uppercase tracking-wider block mb-1">Rating Details</span>
+            <span className="text-[13px] text-[#1C1C1C] font-semibold">{record.rating} Stars ({record.ratingValue || '0.0'})</span>
+          </div>
+          <div>
+            <span className="text-xs font-bold text-[#8B96A5] uppercase tracking-wider block mb-1">Orders Count</span>
+            <span className="text-[13px] text-[#1C1C1C] font-semibold">{record.ordersCount || 0} Orders</span>
+          </div>
+          <div>
+            <span className="text-xs font-bold text-[#8B96A5] uppercase tracking-wider block mb-1">Verified Seller</span>
+            <span className="text-[13px] text-[#1C1C1C] font-semibold">{record.verified ? 'Yes' : 'No'}</span>
+          </div>
+          <div className="sm:col-span-3">
+            <span className="text-xs font-bold text-[#8B96A5] uppercase tracking-wider block mb-1">Payment Methods</span>
+            <div className="flex gap-1.5 flex-wrap mt-1">
+              {record.paymentMethods && record.paymentMethods.length > 0 ? (
+                record.paymentMethods.map((method, idx) => (
+                  <Tag key={idx} className="bg-white border-[#DEE2E7] text-[#505050] text-[11px] rounded-md px-2 py-0.5 font-semibold">
+                    {method}
+                  </Tag>
+                ))
+              ) : (
+                <span className="text-xs text-[#8B96A5] italic">None specified</span>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="w-full flex flex-col gap-6">
       <div className="flex items-center justify-between">
@@ -177,6 +227,10 @@ const All = () => {
             pagination={{ pageSize: 8, showSizeChanger: true }}
             className="border-none"
             scroll={{ x: 'max-content' }}
+            expandable={{
+              expandedRowRender,
+              defaultExpandAllRows: false,
+            }}
           />
         )}
       </Card>
