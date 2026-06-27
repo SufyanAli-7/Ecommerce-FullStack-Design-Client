@@ -192,7 +192,7 @@ const Topbar = () => {
   );
 
   return (
-    <div className="w-full bg-white border-b border-gray-200 sticky top-0 z-50 shadow-xs">
+    <div className="w-full bg-white">
       {/* 1. Desktop Topbar View (lg screens and above) */}
       <div className="hidden lg:flex max-w-360 mx-auto px-4 md:px-8 xl:px-32.5 h-auto lg:h-21.5 py-4 lg:py-0 items-center justify-between gap-4">
         {/* Brand Logo */}
