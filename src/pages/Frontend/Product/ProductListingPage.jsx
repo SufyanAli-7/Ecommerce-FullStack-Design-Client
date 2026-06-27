@@ -299,10 +299,20 @@ const ProductListingPage = () => {
           <Breadcrumb
             items={[
               { title: <Link to="/">Home</Link> },
-              { title: <span className="text-[#8B96A5]">Clothings</span> },
-              { title: <span className="text-[#8B96A5]">Men's wear</span> },
-              { title: <span className="text-[#8B96A5]">Summer clothing</span> },
-            ]}
+              { 
+                title: (
+                  <span 
+                    onClick={() => setSelectedCategory('All')} 
+                    className="cursor-pointer hover:text-[#0D6EFD] transition-colors"
+                  >
+                    Products
+                  </span>
+                ) 
+              },
+              selectedCategory && selectedCategory !== 'All' && {
+                title: <span className="text-[#8B96A5] capitalize">{selectedCategory}</span>
+              }
+            ].filter(Boolean)}
             className="font-sans text-[14px]"
           />
         </div>
