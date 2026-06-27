@@ -36,6 +36,7 @@ const Edit = () => {
             rating: product.rating,
             ratingValue: product.ratingValue,
             ordersCount: product.ordersCount,
+            stock: product.stock,
             paymentMethods: product.paymentMethods,
             verified: product.verified,
             description: product.description,
@@ -228,6 +229,14 @@ const Edit = () => {
               label={<span className="font-semibold text-[#1C1C1C]">Orders Count</span>}
             >
               <InputNumber min={0} className="w-full h-10 rounded-md border-[#DEE2E7] flex items-center" />
+            </Form.Item>
+
+            <Form.Item
+              name="stock"
+              label={<span className="font-semibold text-[#1C1C1C]">Stock Quantity</span>}
+              rules={[{ required: true, message: 'Please input stock quantity' }]}
+            >
+              <InputNumber min={0} className="w-full h-10 rounded-md border-[#DEE2E7] flex items-center" placeholder="10" />
             </Form.Item>
 
             <Form.Item

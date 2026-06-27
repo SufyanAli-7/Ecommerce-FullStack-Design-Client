@@ -163,7 +163,7 @@ const All = () => {
         <div className="h-px bg-[#DEE2E7] w-full" />
 
         {/* Details Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
           <div>
             <span className="text-xs font-bold text-[#8B96A5] uppercase tracking-wider block mb-1">Rating Details</span>
             <span className="text-[13px] text-[#1C1C1C] font-semibold">{record.rating} Stars ({record.ratingValue || '0.0'})</span>
@@ -173,10 +173,14 @@ const All = () => {
             <span className="text-[13px] text-[#1C1C1C] font-semibold">{record.ordersCount || 0} Orders</span>
           </div>
           <div>
+            <span className="text-xs font-bold text-[#8B96A5] uppercase tracking-wider block mb-1">Stock Quantity</span>
+            <span className="text-[13px] text-[#1C1C1C] font-semibold">{record.stock !== undefined ? record.stock : 0} items</span>
+          </div>
+          <div>
             <span className="text-xs font-bold text-[#8B96A5] uppercase tracking-wider block mb-1">Verified Seller</span>
             <span className="text-[13px] text-[#1C1C1C] font-semibold">{record.verified ? 'Yes' : 'No'}</span>
           </div>
-          <div className="sm:col-span-3">
+          <div className="sm:col-span-4">
             <span className="text-xs font-bold text-[#8B96A5] uppercase tracking-wider block mb-1">Payment Methods</span>
             <div className="flex gap-1.5 flex-wrap mt-1">
               {record.paymentMethods && record.paymentMethods.length > 0 ? (

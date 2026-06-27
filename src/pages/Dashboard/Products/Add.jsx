@@ -103,6 +103,7 @@ const Add = () => {
             rating: 5,
             ratingValue: '7.5',
             ordersCount: 0,
+            stock: 10,
             verified: false,
             paymentMethods: ['Card', 'Cash']
           }}
@@ -194,6 +195,14 @@ const Add = () => {
               label={<span className="font-semibold text-[#1C1C1C]">Orders Count</span>}
             >
               <InputNumber min={0} className="w-full h-10 rounded-md border-[#DEE2E7] flex items-center" />
+            </Form.Item>
+
+            <Form.Item
+              name="stock"
+              label={<span className="font-semibold text-[#1C1C1C]">Stock Quantity</span>}
+              rules={[{ required: true, message: 'Please input stock quantity' }]}
+            >
+              <InputNumber min={0} className="w-full h-10 rounded-md border-[#DEE2E7] flex items-center" placeholder="10" />
             </Form.Item>
 
             <Form.Item
