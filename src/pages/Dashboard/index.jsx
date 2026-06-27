@@ -1,51 +1,119 @@
 import { useState } from 'react';
-import { Button, Layout, Menu, theme, Typography } from 'antd';
-import { Link } from 'react-router-dom';
+import { Button, Layout, Menu, ConfigProvider } from 'antd';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import Routes from './Routes';
 import { items } from './SidebarItems';
 
-const { Header, Content, Footer, Sider } = Layout;
-
+const { Header, Content, Sider } = Layout;
 
 const Dashboard = () => {
-  const { handleLogout, user } = useAuth()
+  const navigate = useNavigate();
+  const { handleLogout, user } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
-  const { token: { colorBgContainer }} = theme.useToken();
   
   const menuItems = items
-    .filter(item => !item.allowedRoles || item.allowedRoles.includes(user.role))
-    .map(({ key, label, icon }) => ({ key, label, icon }))
+    .filter(item => !item.allowedRoles || item.allowedRoles.includes(user?.role))
+    .map(({ key, label, icon }) => ({ key, label, icon }));
 
   return (
-    <Layout style={{ minHeight: '100vh' }}>
-      <Sider
-        breakpoint='lg'
-        collapsible
-        collapsed={collapsed}
-        onCollapse={value => setCollapsed(value)}
-        style={{ position: 'sticky', top: 0, height: '100vh', overflow: 'auto', alignSelf: 'flex-start' }}
-      >
-        <div className='py-4 text-center'>
-            <Typography.Title level={4} style={{ margin: 0 }}>
-              <Link to='/' style={{ color: '#fff' }}>
-                E-Store
-              </Link>
-            </Typography.Title>
-        </div>
-        <Menu theme='dark' defaultSelectedKeys={['1']} mode="inline" items={menuItems} />
-      </Sider>
-      <Layout>
-        <Header className='text-end' style={{ background: colorBgContainer }}>
-            <Button type="primary" size="large" danger onClick={handleLogout}>
+    <ConfigProvider
+      theme={{
+        token: {
+          colorPrimary: '#0D6EFD',
+          colorBgLayout: '#F7FAFC',
+          colorBgContainer: '#ffffff',
+          fontFamily: 'Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+        },
+      }}
+    >
+      <Layout style={{ minHeight: '100vh', background: '#F7FAFC' }}>
+        <Sider
+          breakpoint='lg'
+          collapsible
+          collapsed={collapsed}
+          onCollapse={value => setCollapsed(value)}
+          theme="light"
+          style={{
+            position: 'sticky',
+            top: 0,
+            height: '100vh',
+            overflow: 'auto',
+            alignSelf: 'flex-start',
+            borderRight: '1px solid #DEE2E7',
+            background: '#ffffff'
+          }}
+        >
+          {/* Brand Logo */}
+          <div 
+            className='px-4 flex items-center gap-2.5 justify-center cursor-pointer select-none border-b border-[#DEE2E7]' 
+            style={{ height: '72px' }}
+            onClick={() => navigate('/')}
+          >
+            <div className="w-9 h-9 bg-[#0D6EFD] rounded-lg flex items-center justify-center shadow-xs">
+              <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+              </svg>
+            </div>
+            {!collapsed && (
+              <span className="text-xl font-bold tracking-tight text-[#0D6EFD] select-none hover:text-[#0b5ed7] transition-colors">
+                Brand
+              </span>
+            )}
+          </div>
+          <Menu 
+            theme='light' 
+            defaultSelectedKeys={['1']} 
+            mode="inline" 
+            items={menuItems} 
+            style={{ borderRight: 0, paddingTop: '12px' }} 
+          />
+        </Sider>
+        <Layout style={{ background: '#F7FAFC' }}>
+          <Header 
+            className='flex items-center justify-between px-6' 
+            style={{ 
+              background: '#ffffff', 
+              borderBottom: '1px solid #DEE2E7', 
+              height: '72px',
+              padding: '0 24px'
+            }}
+          >
+            {/* Left side: Page title and user role */}
+            <div className="flex items-center gap-3 select-none">
+              <span className="text-[16px] font-bold text-[#1C1C1C]">
+                Dashboard
+              </span>
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#E5F1FF] text-[#0D6EFD] font-semibold capitalize tracking-wide">
+                {user?.role || 'User'}
+              </span>
+            </div>
+
+            {/* Right side: User info & logout */}
+            <div className="flex items-center gap-4">
+              <div className="hidden sm:flex flex-col text-left leading-none select-none">
+                <span className="text-[14px] font-bold text-[#1C1C1C]">
+                  {user?.userName || user?.name || 'User'}
+                </span>
+                <span className="text-xs text-[#8B96A5] mt-1.5 font-medium">
+                  {user?.email || ''}
+                </span>
+              </div>
+              <Button 
+                type="primary" 
+                onClick={handleLogout} 
+                className="font-bold text-sm h-9 px-4 cursor-pointer bg-[#0D6EFD] hover:bg-[#0b5ed7] border-none shadow-none flex items-center justify-center"
+              >
                 Logout
-            </Button>
-        </Header>
-        <Content className='p-3'>    
-           <Routes />      
-        </Content>
+              </Button>
+            </div>
+          </Header>
+          <Content className='p-6' style={{ minHeight: 'auto' }}>    
+             <Routes />      
+          </Content>
+        </Layout>
       </Layout>
-    </Layout>
+    </ConfigProvider>
   );
 };
 export default Dashboard;
