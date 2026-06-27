@@ -151,6 +151,15 @@ const ProductListingPage = () => {
           if (feature === 'Large Memory') {
             return ['memory', 'ssd', '512gb', 'storage', 'gb', 'slots'].some(kw => titleAndDesc.includes(kw))
           }
+          if (feature === 'Touchscreen') {
+            return ['touch', 'screen', 'touchscreen', 'display'].some(kw => titleAndDesc.includes(kw))
+          }
+          if (feature === 'Waterproof') {
+            return ['waterproof', 'water', 'resistant', 'ip68'].some(kw => titleAndDesc.includes(kw))
+          }
+          if (feature === 'Wireless') {
+            return ['wireless', 'bluetooth', 'wifi', 'nfc', 'built-in wi-fi'].some(kw => titleAndDesc.includes(kw))
+          }
           return false
         })
       })

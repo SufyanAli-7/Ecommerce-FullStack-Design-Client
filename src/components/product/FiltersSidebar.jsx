@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Collapse, Checkbox, Input, Radio, Button } from 'antd'
 
 const FiltersSidebar = ({
@@ -17,6 +17,9 @@ const FiltersSidebar = ({
   selectedFeatures = [],
   onFeatureChange,
 }) => {
+  const [showAllCategories, setShowAllCategories] = useState(false)
+  const [showAllBrands, setShowAllBrands] = useState(false)
+  const [showAllFeatures, setShowAllFeatures] = useState(false)
 
   const handleApplyPrice = () => {
     if (onApplyPrice) {
@@ -24,7 +27,14 @@ const FiltersSidebar = ({
     }
   }
 
-  const categoriesList = ['All', 'Electronics', 'Clothes', 'Furniture', 'Sports', 'Kitchen', 'Accessories', 'Bags'];
+  const categoriesList = ['All', 'Electronics', 'Clothes', 'Furniture', 'Sports', 'Kitchen', 'Accessories', 'Bags', 'Home Decor', 'Home']
+  const displayedCategories = showAllCategories ? categoriesList : categoriesList.slice(0, 5)
+
+  const brandsList = ['Samsung', 'Apple', 'Huawei', 'Poco', 'Lenovo', 'Xiaomi', 'IKEA', 'Bosch']
+  const displayedBrands = showAllBrands ? brandsList : brandsList.slice(0, 5)
+
+  const featuresList = ['Metallic', 'Plastic cover', '8GB Ram', 'Super power', 'Large Memory', 'Touchscreen', 'Waterproof', 'Wireless']
+  const displayedFeatures = showAllFeatures ? featuresList : featuresList.slice(0, 5)
 
   // Define panels for Collapse
   const collapseItems = [
@@ -33,8 +43,8 @@ const FiltersSidebar = ({
       label: <span className="font-semibold text-[#1C1C1C] text-[16px]">Category</span>,
       className: '!border-t !border-b !border-solid !border-[#DEE2E7] !rounded-t-none',
       children: (
-        <div className="flex flex-col gap-2.5 text-[15px] text-[#505050]">
-          {categoriesList.map((cat) => (
+        <div className="flex flex-col gap-2.5 text-[15px] text-[#505050] text-left">
+          {displayedCategories.map((cat) => (
             <span
               key={cat}
               onClick={() => onCategoryChange && onCategoryChange(cat)}
@@ -45,6 +55,12 @@ const FiltersSidebar = ({
               {cat}
             </span>
           ))}
+          <span 
+            onClick={() => setShowAllCategories(!showAllCategories)}
+            className="text-[#0D6EFD] font-medium cursor-pointer hover:underline mt-1 text-left text-[15px] select-none"
+          >
+            {showAllCategories ? 'See less' : 'See all'}
+          </span>
         </div>
       ),
     },
@@ -54,7 +70,7 @@ const FiltersSidebar = ({
       className: '!border-b !border-solid !border-[#DEE2E7]',
       children: (
         <div className="flex flex-col gap-2.5">
-          {['Samsung', 'Apple', 'Huawei', 'Poco', 'Lenovo'].map((brand) => (
+          {displayedBrands.map((brand) => (
             <Checkbox
               key={brand}
               checked={selectedBrands.includes(brand)}
@@ -64,7 +80,12 @@ const FiltersSidebar = ({
               {brand}
             </Checkbox>
           ))}
-          <span className="text-[#0D6EFD] font-medium cursor-pointer hover:underline mt-1 text-left text-[15px]">See all</span>
+          <span 
+            onClick={() => setShowAllBrands(!showAllBrands)}
+            className="text-[#0D6EFD] font-medium cursor-pointer hover:underline mt-1 text-left text-[15px] select-none"
+          >
+            {showAllBrands ? 'See less' : 'See all'}
+          </span>
         </div>
       ),
     },
@@ -74,7 +95,7 @@ const FiltersSidebar = ({
       className: '!border-b !border-solid !border-[#DEE2E7]',
       children: (
         <div className="flex flex-col gap-2.5">
-          {['Metallic', 'Plastic cover', '8GB Ram', 'Super power', 'Large Memory'].map((feat) => (
+          {displayedFeatures.map((feat) => (
             <Checkbox
               key={feat}
               checked={selectedFeatures.includes(feat)}
@@ -84,7 +105,12 @@ const FiltersSidebar = ({
               {feat}
             </Checkbox>
           ))}
-          <span className="text-[#0D6EFD] font-medium cursor-pointer hover:underline mt-1 text-left text-[15px]">See all</span>
+          <span 
+            onClick={() => setShowAllFeatures(!showAllFeatures)}
+            className="text-[#0D6EFD] font-medium cursor-pointer hover:underline mt-1 text-left text-[15px] select-none"
+          >
+            {showAllFeatures ? 'See less' : 'See all'}
+          </span>
         </div>
       ),
     },
