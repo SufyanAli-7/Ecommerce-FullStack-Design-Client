@@ -29,6 +29,26 @@ const ProductListingPage = () => {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const pageSize = 12
+  const [cartCount, setCartCount] = useState(0)
+
+  useEffect(() => {
+    const updateCount = () => {
+      try {
+        const items = JSON.parse(localStorage.getItem('cartItems') || '[]')
+        const count = items.reduce((acc, item) => acc + (item.qty || 1), 0)
+        setCartCount(count)
+      } catch {
+        setCartCount(0)
+      }
+    }
+    updateCount()
+    window.addEventListener('storage', updateCount)
+    window.addEventListener('cart-updated', updateCount)
+    return () => {
+      window.removeEventListener('storage', updateCount)
+      window.removeEventListener('cart-updated', updateCount)
+    }
+  }, [])
 
   useEffect(() => {
     setCurrentPage(1)
@@ -246,10 +266,26 @@ const ProductListingPage = () => {
             </h1>
           </div>
           <div className="flex items-center gap-5 text-[#1C1C1C]">
-            <Link to="/cart" className="text-[#1C1C1C] hover:text-[#0D6EFD]">
+            <Link to="/cart" className="text-[#1C1C1C] hover:text-[#0D6EFD] relative p-0.5">
               <svg className="w-6 h-6 cursor-pointer hover:text-[#0D6EFD]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
               </svg>
+              {cartCount > 0 && (
+                <span 
+                  className="absolute bg-[#EB001B] text-white text-[10px] font-bold rounded-full flex items-center justify-center border border-white"
+                  style={{
+                    top: '-4px',
+                    right: '-4px',
+                    width: '18px',
+                    height: '18px',
+                    fontSize: '9px',
+                    lineHeight: '1',
+                    zIndex: 10
+                  }}
+                >
+                  {cartCount}
+                </span>
+              )}
             </Link>
             <svg className="w-6 h-6 cursor-pointer hover:text-[#0D6EFD]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />

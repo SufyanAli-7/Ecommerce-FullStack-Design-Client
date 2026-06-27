@@ -192,7 +192,7 @@ const Topbar = () => {
   );
 
   return (
-    <div className="w-full bg-white border-b border-gray-200">
+    <div className="w-full bg-white border-b border-gray-200 sticky top-0 z-50 shadow-xs">
       {/* 1. Desktop Topbar View (lg screens and above) */}
       <div className="hidden lg:flex max-w-360 mx-auto px-4 md:px-8 xl:px-32.5 h-auto lg:h-21.5 py-4 lg:py-0 items-center justify-between gap-4">
         {/* Brand Logo */}
@@ -255,7 +255,18 @@ const Topbar = () => {
                 <div className="flex items-center justify-center w-6 h-6 mb-1 relative">
                   {item.icon}
                   {isCart && cartCount > 0 && (
-                    <span className="absolute -top-1.5 -right-1.5 bg-[#EB001B] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center border border-white">
+                    <span 
+                      className="absolute bg-[#EB001B] text-white text-[10px] font-bold rounded-full flex items-center justify-center border border-white"
+                      style={{
+                        top: '-6px',
+                        right: '-6px',
+                        width: '18px',
+                        height: '18px',
+                        fontSize: '9px',
+                        lineHeight: '1',
+                        zIndex: 10
+                      }}
+                    >
                       {cartCount}
                     </span>
                   )}
@@ -329,7 +340,18 @@ const Topbar = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
               {cartCount > 0 && (
-                <span className="absolute top-0 right-0 bg-[#EB001B] text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center border border-white transform translate-x-1 -translate-y-1">
+                <span 
+                  className="absolute bg-[#EB001B] text-white text-[10px] font-bold rounded-full flex items-center justify-center border border-white"
+                  style={{
+                    top: '-4px',
+                    right: '-4px',
+                    width: '18px',
+                    height: '18px',
+                    fontSize: '9px',
+                    lineHeight: '1',
+                    zIndex: 10
+                  }}
+                >
                   {cartCount}
                 </span>
               )}
