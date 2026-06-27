@@ -7,7 +7,7 @@ const Products = () => {
   return (
     <Routes>
         <Route path='/' element={<All />} />
-        <Route path='/add' element={<Add />} />
+        <Route path='add' element={<Add />} />
         <Route path='edit/:id' element={<Edit />} />
     </Routes>
   )

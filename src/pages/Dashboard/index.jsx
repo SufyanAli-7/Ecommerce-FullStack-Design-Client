@@ -14,7 +14,11 @@ const Dashboard = () => {
   
   const menuItems = items
     .filter(item => !item.allowedRoles || item.allowedRoles.includes(user?.role))
-    .map(({ key, label, icon }) => ({ key, label, icon }));
+    .map(({ key, label, icon, children }) => {
+      const item = { key, label, icon };
+      if (children) item.children = children;
+      return item;
+    });
 
   return (
     <ConfigProvider
