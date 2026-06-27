@@ -1,6 +1,7 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import { Drawer, Breadcrumb, Button } from 'antd'
 import { Link, useNavigate } from 'react-router-dom'
+import axios from 'axios'
 import FiltersSidebar from '@/components/product/FiltersSidebar'
 import ProductToolbar from '@/components/product/ProductToolbar'
 import ProductGrid from '@/components/product/ProductGrid'
@@ -8,198 +9,41 @@ import ProductList from '@/components/product/ProductList'
 
 // Import assets
 import product1 from '@/assets/Product1.png'
-import product2 from '@/assets/Product2.png'
-import product3 from '@/assets/Product3.png'
-import product4 from '@/assets/Product4.png'
-import product5 from '@/assets/Product5.png'
 import softChairs from '@/assets/Soft chairs.png'
-import kitchenMixer from '@/assets/Kitchen mixer.png'
-import dragonTree from '@/assets/Dragon Tree.png'
-
-const initialProducts = [
-  {
-    id: 1,
-    title: 'Canon Camera EOS 2000, Black 10x zoom',
-    price: 998.00,
-    oldPrice: 1128.00,
-    rating: 5,
-    ratingValue: '7.5',
-    ordersCount: 154,
-    brand: 'Apple',
-    condition: 'Brand new',
-    image: product3,
-    verified: true,
-    description: 'Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-  },
-  {
-    id: 2,
-    title: 'GoPro HERO6 4K Action Camera - Black',
-    price: 99.50,
-    oldPrice: 112.80,
-    rating: 4,
-    ratingValue: '7.5',
-    ordersCount: 154,
-    brand: 'Samsung',
-    condition: 'Brand new',
-    image: product3,
-    verified: true,
-    description: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit.',
-  },
-  {
-    id: 3,
-    title: 'GoPro HERO6 4K Action Camera - Black',
-    price: 99.50,
-    oldPrice: 112.80,
-    rating: 4,
-    ratingValue: '7.5',
-    ordersCount: 154,
-    brand: 'Samsung',
-    condition: 'Brand new',
-    image: product3,
-    verified: false,
-    description: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit.',
-  },
-  {
-    id: 4,
-    title: 'GoPro HERO6 4K Action Camera - Black',
-    price: 99.50,
-    oldPrice: 112.80,
-    rating: 4,
-    ratingValue: '7.5',
-    ordersCount: 154,
-    brand: 'Samsung',
-    condition: 'Brand new',
-    image: product3,
-    verified: true,
-    description: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit.',
-  },
-  {
-    id: 5,
-    title: 'GoPro HERO6 4K Action Camera - Black',
-    price: 99.50,
-    oldPrice: 112.80,
-    rating: 4,
-    ratingValue: '7.5',
-    ordersCount: 154,
-    brand: 'Samsung',
-    condition: 'Brand new',
-    image: product3,
-    verified: false,
-    description: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit.',
-  },
-  {
-    id: 6,
-    title: 'GoPro HERO6 4K Action Camera - Black',
-    price: 99.50,
-    oldPrice: 112.80,
-    rating: 4,
-    ratingValue: '7.5',
-    ordersCount: 154,
-    brand: 'Samsung',
-    condition: 'Brand new',
-    image: product3,
-    verified: true,
-    description: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit.',
-  },
-  {
-    id: 7,
-    title: 'Premium Business Travel Laptop 16GB',
-    price: 540.00,
-    oldPrice: 620.00,
-    rating: 4,
-    ratingValue: '5.9',
-    ordersCount: 88,
-    brand: 'Lenovo',
-    condition: 'Refurbished',
-    image: product2,
-    verified: true,
-    description: 'Sleek design with ultimate multitasking speed. Fast SSD storage and amazing display features.',
-  },
-  {
-    id: 8,
-    title: 'Smartwatch Series 5 Sports Active',
-    price: 19.99,
-    oldPrice: 29.99,
-    rating: 4,
-    ratingValue: '7.5',
-    ordersCount: 154,
-    brand: 'Poco',
-    condition: 'Brand new',
-    image: product1,
-    verified: false,
-    description: 'Keep track of your health, workouts, and notifications in style with real-time heart rate monitoring.',
-  },
-  {
-    id: 9,
-    title: 'Wireless Active Noise Cancelling Headphones',
-    price: 10.30,
-    oldPrice: 15.00,
-    rating: 3,
-    ratingValue: '3.8',
-    ordersCount: 220,
-    brand: 'Huawei',
-    condition: 'Old items',
-    image: product4,
-    verified: false,
-    description: 'Premium bass sound with active noise cancelling. Long battery life and comfortable ear cups for all-day wear.',
-  },
-  {
-    id: 10,
-    title: 'Sleek Dual SIM Smartphone 5G LTE',
-    price: 190.00,
-    oldPrice: 240.00,
-    rating: 5,
-    ratingValue: '9.2',
-    ordersCount: 310,
-    brand: 'Samsung',
-    condition: 'Brand new',
-    image: product5,
-    verified: true,
-    description: 'Capture amazing high-definition photos and experience hyper-fast 5G speeds. Vibrant OLED display panel.',
-  },
-  {
-    id: 11,
-    title: 'Sleek Metal Kitchen Stand Mixer',
-    price: 89.00,
-    oldPrice: 110.00,
-    rating: 5,
-    ratingValue: '7.5',
-    ordersCount: 154,
-    brand: 'Huawei',
-    condition: 'Brand new',
-    image: kitchenMixer,
-    verified: true,
-    description: 'Tilt-head stand mixer with 5-quart stainless steel bowl. Multi-speed control, perfect for baking and dough kneading.',
-  },
-  {
-    id: 12,
-    title: 'Indoor Decorative Green Dragon Tree',
-    price: 10.00,
-    oldPrice: 14.00,
-    rating: 4,
-    ratingValue: '7.5',
-    ordersCount: 154,
-    brand: 'Apple',
-    condition: 'Brand new',
-    image: dragonTree,
-    verified: false,
-    description: 'Easy-to-care-for indoor potted plant. Cleans air, and adds a beautiful touch of green to your home decor.',
-  },
-]
 
 const ProductListingPage = () => {
   const navigate = useNavigate()
+  const [products, setProducts] = useState([])
   const [viewMode, setViewMode] = useState('list')
-  const [selectedBrands, setSelectedBrands] = useState(['Samsung', 'Apple', 'Poco'])
+  const [selectedBrands, setSelectedBrands] = useState([])
   const [minPrice, setMinPrice] = useState('')
   const [maxPrice, setMaxPrice] = useState('')
   const [appliedMinPrice, setAppliedMinPrice] = useState('')
   const [appliedMaxPrice, setAppliedMaxPrice] = useState('')
   const [selectedCondition, setSelectedCondition] = useState('Any')
-  const [selectedRatings, setSelectedRatings] = useState([4, 3])
+  const [selectedRatings, setSelectedRatings] = useState([])
   const [verifiedOnly, setVerifiedOnly] = useState(false)
   const [sortBy, setSortBy] = useState('Featured')
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
+  const [currentPage, setCurrentPage] = useState(1)
+  const pageSize = 12
+
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [selectedBrands, appliedMinPrice, appliedMaxPrice, selectedCondition, selectedRatings, verifiedOnly, sortBy])
+
+  useEffect(() => {
+    const backendUrl = import.meta.env.VITE_BACKEND_URL || ""
+    axios.get(`${backendUrl}/api/products`)
+      .then(res => {
+        if (res.data.success) {
+          setProducts(res.data.products)
+        }
+      })
+      .catch(err => {
+        console.error("Error fetching listing products:", err)
+      })
+  }, [])
 
   // Handle brand checkbox toggle
   const handleBrandChange = (brand, checked) => {
@@ -239,7 +83,7 @@ const ProductListingPage = () => {
 
   // Filtered and Sorted products list
   const filteredProducts = useMemo(() => {
-    let result = [...initialProducts]
+    let result = [...products]
 
     // Brand filter
     if (selectedBrands.length > 0) {
@@ -271,7 +115,7 @@ const ProductListingPage = () => {
 
     // Sort logic
     if (sortBy === 'Newest') {
-      result.sort((a, b) => b.id - a.id)
+      result.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
     } else if (sortBy === 'PriceLowHigh') {
       result.sort((a, b) => a.price - b.price)
     } else if (sortBy === 'PriceHighLow') {
@@ -279,7 +123,12 @@ const ProductListingPage = () => {
     }
 
     return result
-  }, [selectedBrands, appliedMinPrice, appliedMaxPrice, selectedCondition, selectedRatings, verifiedOnly, sortBy])
+  }, [products, selectedBrands, appliedMinPrice, appliedMaxPrice, selectedCondition, selectedRatings, verifiedOnly, sortBy])
+
+  const paginatedProducts = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize
+    return filteredProducts.slice(startIndex, startIndex + pageSize)
+  }, [filteredProducts, currentPage])
 
   // Collect active filters tags representation
   const activeTags = useMemo(() => {
@@ -471,9 +320,19 @@ const ProductListingPage = () => {
                   </Button>
                 </div>
               ) : viewMode === 'grid' ? (
-                <ProductGrid products={filteredProducts} />
+                <ProductGrid 
+                  products={paginatedProducts} 
+                  currentPage={currentPage}
+                  total={filteredProducts.length}
+                  onPageChange={setCurrentPage}
+                />
               ) : (
-                <ProductList products={filteredProducts} />
+                <ProductList 
+                  products={paginatedProducts} 
+                  currentPage={currentPage}
+                  total={filteredProducts.length}
+                  onPageChange={setCurrentPage}
+                />
               )}
             </div>
 
